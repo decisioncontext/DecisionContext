@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `mcp/decisioncontext_connect.py` connects every coding agent on your computer with one command and tests the connection. The key stays in one private file, not in the agents' settings. See [Connecting AI agents](docs/agents-mcp.md#2-connect-your-agents).
+- Settings for Antigravity, which replaced Gemini CLI for individual users, and for GitHub Copilot, OpenCode and Cline.
+- The stdio bridge tells an agent which project the repository belongs to.
+
 ## 0.4.0 (2026-12-24)
 
 ### Upgrading

@@ -11,7 +11,7 @@ Your team decides something in a chat, on a call or while coding with AI. A week
 1. **You decide as usual.** Write "We decided to use Stripe because it handles tax" in a project, or settle it in a Claude Code session.
 2. **DecisionContext suggests the update.** The change waits in **Needs you** with the reason and exactly what would change. AI never edits the project document by itself.
 3. **Someone approves it.** The document and tasks update for everyone at once.
-4. **The next session knows.** Claude Code, Codex and Gemini CLI start with the project's current decisions. Cursor and other MCP clients can look them up.
+4. **The next session knows.** Claude Code, Codex and Gemini CLI start with the project's current decisions. Antigravity, Cursor and other MCP clients can look them up.
 
 **Why teams can trust it**
 
@@ -21,7 +21,7 @@ Your team decides something in a chat, on a call or while coding with AI. A week
 
 You can start with one developer and one repository. Chat, tasks, meetings, calls and email are built in for when the team wants everything in one place.
 
-> **Early release.** Automatic capture works with Claude Code and Codex, and with Gemini CLI, which is less tested. An agent can miss a decision. Cursor and other MCP clients can record decisions through the connection.
+> **Early release.** Automatic capture works with Claude Code and Codex, and with Gemini CLI, which is less tested. An agent can miss a decision. Antigravity, Cursor and other MCP clients can record decisions through the connection.
 
 ---
 
@@ -34,21 +34,29 @@ git clone https://github.com/decisioncontext/DecisionContext.git && cd DecisionC
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-Open **`http://localhost:3001`** and create or open a project. Then click **Connect AI agent** in the top bar to get a key and ready-made settings for Claude Code, Cursor, Codex or Gemini CLI.
+Open **`http://localhost:3001`** and create or open a project. Then click **Connect AI agent** in the top bar to get a key.
+
+**Connect your coding agents.** In the repository you work in, run this and paste the key when it asks. It finds the agents on your computer, connects them and tests the connection:
+
+```bash
+python3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url http://localhost:8001
+```
+
+| Agent | Reads your decisions | Hands over new ones | Tested with the real program |
+| :--- | :--- | :--- | :--- |
+| Claude Code | At the start of every session | Automatically | Yes |
+| Codex | At the start of every session | Automatically | Yes, except this command |
+| Gemini CLI | At the start of every session | Automatically | Setup and connection |
+| Antigravity | When it looks them up | When it records them | Setup only |
+| Cursor, GitHub Copilot, OpenCode, Cline | When it looks them up | When it records them | Not yet |
+
+A person approves every decision, whichever way it arrives. Something else, or a LangChain or CrewAI agent? [Connect any MCP client](docs/agents-mcp.md#any-other-client). Only decisions and their reasons are sent automatically, never your code or conversation. [How it works](docs/agents-mcp.md#5-keep-decisions-from-coding-sessions).
 
 **See what your own repository already knows.** This finds decisions in its git history and needs no server or account. Your commit messages go to the AI you name; without `--ai` nothing leaves your computer, but the results are much rougher.
 
 ```bash
 python3 /path/to/decisioncontext/mcp/decisioncontext_scan.py --ai claude
 ```
-
-**Keep decisions from coding sessions automatically.** In the repository you work in, run this and paste the key when it asks. Add `--client codex` or `--client gemini` if you use those instead of Claude Code:
-
-```bash
-python3 /path/to/decisioncontext/mcp/decisioncontext_capture.py setup --url http://localhost:8001
-```
-
-Only the decision and its reason are sent, never your code or conversation. [How it works](docs/agents-mcp.md#5-keep-decisions-from-coding-sessions).
 
 **Catch pull requests that go against a decision.** [Check a change before it is merged](docs/agents-mcp.md#6-check-changes-against-decisions), on your computer or as a GitHub comment.
 
