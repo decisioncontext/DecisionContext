@@ -27,7 +27,7 @@ export function ReviewNote({
         onChange={(e) => onChange(e.target.value)}
         aria-label={`Add something: ${about}`}
         placeholder="Add something (optional)"
-        className="block max-h-40 min-h-[34px] w-full resize-none rounded-lg border border-zinc-200 bg-surface-1 px-2.5 py-1.5 text-[13px] leading-relaxed text-zinc-900 [field-sizing:content] placeholder:text-zinc-500 focus:border-brand-500/50 focus:outline-none dark:border-white/[0.1] dark:text-zinc-100"
+        className="block max-h-40 min-h-[34px] w-full resize-none rounded-lg border border-zinc-200 bg-surface-1 px-2.5 py-1.5 text-[13px] leading-relaxed text-zinc-900 [field-sizing:content] placeholder:text-zinc-500 focus:border-brand-500/50 focus:outline-hidden dark:border-white/[0.1] dark:text-zinc-100"
       />
       {value.trim() && (
         <p className="text-[12px] text-zinc-500">

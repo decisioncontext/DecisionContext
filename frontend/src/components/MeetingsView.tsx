@@ -354,7 +354,7 @@ export function MeetingsView({
           <select
             value={filterNodeId}
             onChange={(e) => setFilterNodeId(e.target.value)}
-            className="w-full min-w-0 sm:w-auto sm:max-w-xs h-8 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-900 px-2.5 text-xs outline-none"
+            className="w-full min-w-0 sm:w-auto sm:max-w-xs h-8 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-900 px-2.5 text-xs outline-hidden"
           >
             <option value="">All meetings</option>
             {workNodes.map((n) => (
@@ -739,7 +739,7 @@ export function MeetingsView({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Architecture Review / Weekly Sync"
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
             />
           </div>
 
@@ -756,7 +756,7 @@ export function MeetingsView({
                   setDateStr(e.target.value);
                   setFreeSlots(null);
                 }}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-hidden"
               />
             </div>
             <div>
@@ -768,7 +768,7 @@ export function MeetingsView({
                 required
                 value={timeStr}
                 onChange={(e) => setTimeStr(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-hidden"
               />
             </div>
             <div>
@@ -781,7 +781,7 @@ export function MeetingsView({
                   setDurationMins(Number(e.target.value));
                   setFreeSlots(null);
                 }}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-hidden"
               >
                 <option value={15}>15 min</option>
                 <option value={30}>30 min</option>
@@ -802,7 +802,7 @@ export function MeetingsView({
                 onChange={(e) =>
                   setRecurrence(e.target.value as MeetingRecurrence)
                 }
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-hidden"
               >
                 <option value="none">One-time</option>
                 <option value="daily">Daily</option>
@@ -908,7 +908,7 @@ export function MeetingsView({
               <select
                 value={workNodeId}
                 onChange={(e) => setWorkNodeId(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs outline-hidden"
               >
                 <option value="">Not part of a project</option>
                 {workNodes.map((n) => (
@@ -926,7 +926,7 @@ export function MeetingsView({
               <select
                 value={chatChannelId}
                 onChange={(e) => setChatChannelId(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs outline-hidden"
               >
                 <option value="">None</option>
                 {channels.map((c) => (
@@ -948,7 +948,7 @@ export function MeetingsView({
               value={agenda}
               onChange={(e) => setAgenda(e.target.value)}
               placeholder="Key decisions & review goals..."
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
             />
           </div>
 
@@ -957,7 +957,7 @@ export function MeetingsView({
               value={externalEmails}
               onChange={(e) => setExternalEmails(e.target.value)}
               placeholder="External guests (comma-separated emails)"
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs outline-hidden"
             />
             {!editing && (
             <label className="inline-flex items-center gap-2 text-[11px] text-zinc-500 cursor-pointer">

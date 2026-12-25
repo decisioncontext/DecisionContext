@@ -359,7 +359,7 @@ export function StateGraphView({
                     }
                   }}
                   className={cn(
-                    "relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border bg-surface-1/95 p-3.5 text-left shadow-sm transition-colors cursor-grab active:cursor-grabbing hover:border-brand-500/60",
+                    "relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border bg-surface-1/95 p-3.5 text-left shadow-xs transition-colors cursor-grab active:cursor-grabbing hover:border-brand-500/60",
                     node.status === "blocked"
                       ? "border-rose-500/40"
                       : "border-zinc-200/80 dark:border-white/[0.1]"

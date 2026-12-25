@@ -73,7 +73,7 @@ export function CreateNodeModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. New checkout page"
-            className="w-full rounded-lg border border-border bg-surface-0 px-3 py-2 text-zinc-900 dark:text-zinc-100 focus:border-[#5E6AD2] focus:outline-none"
+            className="w-full rounded-lg border border-border bg-surface-0 px-3 py-2 text-zinc-900 dark:text-zinc-100 focus:border-[#5E6AD2] focus:outline-hidden"
           />
         </div>
 
@@ -86,7 +86,7 @@ export function CreateNodeModal({
             value={spec}
             onChange={(e) => setSpec(e.target.value)}
             placeholder="What you want to achieve, and anything already decided"
-            className="w-full rounded-lg border border-border bg-surface-0 px-3 py-2 text-[12.5px] text-zinc-900 dark:text-zinc-100 focus:border-[#5E6AD2] focus:outline-none"
+            className="w-full rounded-lg border border-border bg-surface-0 px-3 py-2 text-[12.5px] text-zinc-900 dark:text-zinc-100 focus:border-[#5E6AD2] focus:outline-hidden"
           />
         </div>
 
@@ -97,7 +97,7 @@ export function CreateNodeModal({
           <select
             value={clearance}
             onChange={(e) => setClearance(Number(e.target.value))}
-            className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
           >
             <option value={1}>Everyone, contractors too</option>
             <option value={2}>Team, not contractors</option>
@@ -120,7 +120,7 @@ export function CreateNodeModal({
             <select
               value={nodeType}
               onChange={(e) => setNodeType(e.target.value as NodeType)}
-              className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
             >
               <option value="project">Project</option>
               <option value="feature">Feature</option>
@@ -136,7 +136,7 @@ export function CreateNodeModal({
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as Priority)}
-              className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
             >
               <option value="p0">Urgent</option>
               <option value="p1">High</option>
@@ -153,7 +153,7 @@ export function CreateNodeModal({
           <select
             value={parentId}
             onChange={(e) => setParentId(e.target.value)}
-            className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-surface-0 px-2.5 py-2 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
           >
             <option value="">Nothing, it stands on its own</option>
             {existingNodes.map((n) => (

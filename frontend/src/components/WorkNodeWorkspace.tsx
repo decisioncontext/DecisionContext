@@ -476,7 +476,7 @@ export function WorkNodeWorkspace({
             <select
               value={task.status}
               onChange={(e) => onPatchTask(task.id, { status: e.target.value })}
-              className="rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2 py-1 text-[11px] text-zinc-700 dark:text-zinc-300 focus:outline-none"
+              className="rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2 py-1 text-[11px] text-zinc-700 dark:text-zinc-300 focus:outline-hidden"
             >
               <option value="todo">Not started</option>
               <option value="in_progress">In progress</option>
@@ -586,7 +586,7 @@ export function WorkNodeWorkspace({
                   value={replyBody}
                   onChange={(e) => setReplyBody(e.target.value)}
                   placeholder="Write your reply..."
-                  className="w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 p-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 p-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <div className="flex justify-end gap-1.5">
                   <Button
@@ -762,7 +762,7 @@ export function WorkNodeWorkspace({
                 autoFocus
                 value={titleDraft}
                 onChange={(e) => setTitleDraft(e.target.value)}
-                className="flex-1 rounded-lg border border-brand-500/60 bg-surface-0 px-3 py-1.5 text-xl font-semibold text-zinc-950 dark:text-white focus:outline-none"
+                className="flex-1 rounded-lg border border-brand-500/60 bg-surface-0 px-3 py-1.5 text-xl font-semibold text-zinc-950 dark:text-white focus:outline-hidden"
               />
               <Button type="submit" size="xs" variant="primary">
                 Save
@@ -1003,7 +1003,7 @@ export function WorkNodeWorkspace({
                               rows={8}
                               value={mutSpecDraft}
                               onChange={(e) => setMutSpecDraft(e.target.value)}
-                              className="w-full rounded-lg border border-brand-500/50 bg-surface-0 p-3 font-mono text-[11.5px] text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                              className="w-full rounded-lg border border-brand-500/50 bg-surface-0 p-3 font-mono text-[11.5px] text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                             />
                             <div className="flex justify-end">
                               <Button
@@ -1099,7 +1099,7 @@ export function WorkNodeWorkspace({
                   value={newTaskTitle}
                   onChange={(e) => setNewTaskTitle(e.target.value)}
                   placeholder="Task title..."
-                  className="flex-1 min-w-[200px] bg-transparent px-2 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="flex-1 min-w-[200px] bg-transparent px-2 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <select
                   value={newTaskAssignee}
@@ -1339,7 +1339,7 @@ export function WorkNodeWorkspace({
                           onChange={(e) => setReviewNotes((prev) => ({ ...prev, [m.id]: e.target.value }))}
                           aria-label={`What is wrong: ${m.title}`}
                           placeholder="What is wrong, and what should it be?"
-                          className="min-w-[220px] flex-1 resize-none rounded-lg border border-zinc-200 bg-surface-1 px-2.5 py-1.5 text-[13px] leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:border-brand-500/50 focus:outline-none dark:border-white/[0.1] dark:text-zinc-100"
+                          className="min-w-[220px] flex-1 resize-none rounded-lg border border-zinc-200 bg-surface-1 px-2.5 py-1.5 text-[13px] leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:border-brand-500/50 focus:outline-hidden dark:border-white/[0.1] dark:text-zinc-100"
                         />
                         <Button size="xs" variant="primary" type="submit" disabled={busyAction === m.id || !reviewNotes[m.id]?.trim()}>
                           Create task
@@ -1589,7 +1589,7 @@ export function WorkNodeWorkspace({
                 }
               }}
               placeholder="Write a message, or type @ to mention someone or ask AI"
-              className="w-full resize-none bg-transparent px-1 py-0.5 text-[12.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+              className="w-full resize-none bg-transparent px-1 py-0.5 text-[12.5px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden"
             />
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">

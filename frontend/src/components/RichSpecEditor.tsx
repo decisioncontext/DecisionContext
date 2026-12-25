@@ -111,7 +111,7 @@ export function RichSpecEditor({
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm dark:prose-invert max-w-none px-6 py-5 text-[13.5px] leading-relaxed focus:outline-none",
+          "prose prose-sm dark:prose-invert max-w-none px-6 py-5 text-[13.5px] leading-relaxed focus:outline-hidden",
       },
     },
     onUpdate: ({ editor: current }) => {
@@ -372,7 +372,7 @@ export function RichSpecEditor({
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
             placeholder="Describe what to draft (e.g. 'Multi-region failover architecture with <95ms SLO')..."
-            className="flex-1 bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+            className="flex-1 bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden"
           />
           <Button type="submit" size="xs" variant="primary" disabled={drafting}>
             {drafting ? "Writing…" : "Write a draft"}

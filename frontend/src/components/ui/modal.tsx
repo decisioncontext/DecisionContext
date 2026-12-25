@@ -83,7 +83,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          "w-full rounded-xl outline-none border border-zinc-200/80 dark:border-white/[0.09] bg-surface-1 shadow-[0_24px_60px_-12px_rgba(19,22,21,0.35)] overflow-hidden text-zinc-900 dark:text-zinc-100",
+          "w-full rounded-xl outline-hidden border border-zinc-200/80 dark:border-white/[0.09] bg-surface-1 shadow-[0_24px_60px_-12px_rgba(19,22,21,0.35)] overflow-hidden text-zinc-900 dark:text-zinc-100",
           maxWidth
         )}
         onClick={(e) => e.stopPropagation()}

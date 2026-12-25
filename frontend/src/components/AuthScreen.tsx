@@ -224,7 +224,7 @@ export function AuthScreen({
             </p>
           </div>
 
-          <div className="rounded-xl border border-zinc-200/90 dark:border-white/[0.08] bg-surface-1 p-6 shadow-sm space-y-5">
+          <div className="rounded-xl border border-zinc-200/90 dark:border-white/[0.08] bg-surface-1 p-6 shadow-xs space-y-5">
             {mode === "forgot" || mode === "reset" || (mode === "login" && !registrationEnabled) ? null : mode !== "invite" ? (
               <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-900/[0.05] dark:bg-white/[0.04] p-1">
                 <button
@@ -289,7 +289,7 @@ export function AuthScreen({
                     value={workspaceName}
                     onChange={(e) => setWorkspaceName(e.target.value)}
                     placeholder="Acme Corp"
-                    className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition-all"
+                    className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-hidden transition-all"
                   />
                 </div>
               )}
@@ -304,7 +304,7 @@ export function AuthScreen({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition-all"
+                    className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-hidden transition-all"
                   />
                 </div>
               )}
@@ -319,7 +319,7 @@ export function AuthScreen({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition-all"
+                  className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-hidden transition-all"
                 />
               </div>}
 
@@ -351,7 +351,7 @@ export function AuthScreen({
                       ? "Enter your password"
                       : `Minimum ${minPasswordLength} characters`
                   }
-                  className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-none transition-all"
+                  className="h-10 w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] px-3.5 text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 focus:outline-hidden transition-all"
                 />
               </div>}
 

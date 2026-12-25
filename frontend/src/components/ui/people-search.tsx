@@ -36,7 +36,7 @@ export function SearchField({
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 py-1.5 pl-8 pr-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-brand-500"
+        className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 py-1.5 pl-8 pr-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-brand-500"
       />
     </div>
   );
