@@ -741,7 +741,7 @@ export function SettingsModal({
                   value={regionInput}
                   onChange={(e) => setRegionInput(e.target.value)}
                   placeholder="us-east-1"
-                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
                 />
               </label>
             )}
@@ -754,7 +754,7 @@ export function SettingsModal({
                   value={baseUrlInput}
                   onChange={(e) => setBaseUrlInput(e.target.value)}
                   placeholder="https://api.openai.com/v1"
-                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
                 />
                 <span className="mt-1.5 block text-[11.5px] font-normal text-zinc-500">
                   Usually ends in /v1. If you change it, enter the key again.
@@ -783,7 +783,7 @@ export function SettingsModal({
                     ? "Key saved (enter a new one to replace it)"
                     : AI_PROVIDERS[aiProvider].keyExample
                 }
-                className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
               />
             </div>
 
@@ -795,7 +795,7 @@ export function SettingsModal({
                 value={modelInput}
                 onChange={(e) => setModelInput(e.target.value)}
                 placeholder={AI_PROVIDERS[aiProvider].modelExample}
-                className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-mono text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {AI_PROVIDERS[aiProvider].models.map((m) => (
@@ -882,33 +882,33 @@ export function SettingsModal({
                   value={smtpHost}
                   onChange={(e) => setSmtpHost(e.target.value)}
                   placeholder="smtp.example.com"
-                  className="col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   type="number"
                   value={smtpPort}
                   onChange={(e) => setSmtpPort(Number(e.target.value))}
                   placeholder="587"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 font-mono text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   value={smtpUser}
                   onChange={(e) => setSmtpUser(e.target.value)}
                   placeholder="SMTP username"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   type="password"
                   value={smtpPassword}
                   onChange={(e) => setSmtpPassword(e.target.value)}
                   placeholder="Password (leave blank to keep)"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   value={smtpFrom}
                   onChange={(e) => setSmtpFrom(e.target.value)}
                   placeholder="From email"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
               </div>
             </div>
@@ -950,27 +950,27 @@ export function SettingsModal({
                   value={imapHost}
                   onChange={(e) => setImapHost(e.target.value)}
                   placeholder="imap.example.com"
-                  className="col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   type="number"
                   value={imapPort}
                   onChange={(e) => setImapPort(Number(e.target.value))}
                   placeholder="993"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 font-mono text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   value={imapUser}
                   onChange={(e) => setImapUser(e.target.value)}
                   placeholder="IMAP username"
-                  className="col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   type="password"
                   value={imapPassword}
                   onChange={(e) => setImapPassword(e.target.value)}
                   placeholder="Password (leave blank to keep)"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
               </div>
             </div>
@@ -1079,12 +1079,12 @@ export function SettingsModal({
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="teammate@company.com"
-                  className="sm:col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="sm:col-span-2 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value)}
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 >
                   <option value="member">Member</option>
                   <option value="owner">Admin / Owner</option>
@@ -1093,7 +1093,7 @@ export function SettingsModal({
                 <select
                   value={inviteClearance}
                   onChange={(e) => setInviteClearance(Number(e.target.value))}
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 >
                   <option value={1}>L1 Restricted</option>
                   <option value={2}>L2 Internal</option>
@@ -1145,7 +1145,7 @@ export function SettingsModal({
                 <select
                   value={pKind}
                   onChange={(e) => setPKind(e.target.value as "human" | "agent")}
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 >
                   <option value="agent">Worker Agent</option>
                   <option value="human">Human</option>
@@ -1155,19 +1155,19 @@ export function SettingsModal({
                   value={pName}
                   onChange={(e) => setPName(e.target.value)}
                   placeholder="Name"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <input
                   required
                   value={pHandle}
                   onChange={(e) => setPHandle(e.target.value)}
                   placeholder="handle"
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 font-mono text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <select
                   value={pClearance}
                   onChange={(e) => setPClearance(Number(e.target.value))}
-                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 >
                   <option value={1}>L1 Restricted</option>
                   <option value={2}>L2 Internal</option>
@@ -1180,7 +1180,7 @@ export function SettingsModal({
                   value={pTitle}
                   onChange={(e) => setPTitle(e.target.value)}
                   placeholder="Title / specialization (e.g. Security Review Agent)"
-                  className="flex-1 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="flex-1 h-8 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-2.5 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
                 <Button type="submit" size="xs" variant="secondary" disabled={saving || !isAdmin}>
                   <Plus className="h-3.5 w-3.5" /> Add
@@ -1247,7 +1247,7 @@ export function SettingsModal({
                     value={agentName}
                     onChange={(e) => setAgentName(e.target.value)}
                     placeholder="e.g. MacBook Claude Code"
-                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-400"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-zinc-400"
                   />
                 </div>
                 <div>
@@ -1259,7 +1259,7 @@ export function SettingsModal({
                     onChange={(e) =>
                       setAgentClientType(e.target.value as DeviceAgentClientType)
                     }
-                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-400"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-zinc-400"
                   >
                     {DEVICE_CLIENT_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -1277,7 +1277,7 @@ export function SettingsModal({
                     value={agentDeviceLabel}
                     onChange={(e) => setAgentDeviceLabel(e.target.value)}
                     placeholder="e.g. dev-laptop / Linux Workstation"
-                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-400"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-zinc-400"
                   />
                 </div>
                 <div>
@@ -1287,7 +1287,7 @@ export function SettingsModal({
                   <select
                     value={agentClearance}
                     onChange={(e) => setAgentClearance(Number(e.target.value))}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-400"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-zinc-400"
                   >
                     {[1, 2, 3, 4]
                       .filter((lvl) => lvl <= Math.max(1, currentActor.clearance_level || 1))
@@ -1547,7 +1547,7 @@ export function SettingsModal({
                   autoComplete={autoComplete}
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  className="mt-1.5 h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-normal text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 font-normal text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
               </label>
             ))}
@@ -1568,7 +1568,7 @@ export function SettingsModal({
                 <input
                   value={wsNameInput}
                   onChange={(e) => setWsNameInput(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 text-zinc-900 dark:text-zinc-100 focus:outline-hidden"
                 />
               </div>
               <Button type="submit" variant="secondary" disabled={saving || !isAdmin}>

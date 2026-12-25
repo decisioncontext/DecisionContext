@@ -65,7 +65,7 @@ export function GuardrailQueryModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ask a question about your projects, tasks and decisions"
-            className="flex-1 bg-transparent text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+            className="flex-1 bg-transparent text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden"
           />
           <Button type="submit" size="sm" variant="primary" disabled={loading}>
             <Bot className="h-3.5 w-3.5" />

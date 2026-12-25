@@ -480,7 +480,7 @@ export function ChatView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find a channel or person"
-              className="h-8 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-900 pl-8 pr-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-500/50"
+              className="h-8 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-white dark:bg-zinc-900 pl-8 pr-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-500/50"
             />
           </div>
         </div>
@@ -781,7 +781,7 @@ export function ChatView({
                               <input
                                 value={editingText}
                                 onChange={(e) => setEditingText(e.target.value)}
-                                className="flex-1 rounded-lg border border-zinc-300 dark:border-white/[0.12] bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs outline-none"
+                                className="flex-1 rounded-lg border border-zinc-300 dark:border-white/[0.12] bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs outline-hidden"
                               />
                               <Button
                                 type="button"
@@ -896,7 +896,7 @@ export function ChatView({
                       {!isDeleted && editingMsgId !== msg.id && (
                         <div
                           className={cn(
-                            "absolute right-2.5 top-2 items-center gap-0.5 rounded-lg border border-zinc-200/80 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-1 py-0.5 shadow-sm",
+                            "absolute right-2.5 top-2 items-center gap-0.5 rounded-lg border border-zinc-200/80 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-1 py-0.5 shadow-xs",
                             emojiMenuForId === msg.id || fullPickerForId === msg.id
                               ? "flex"
                               : "hidden group-hover:flex"
@@ -1103,7 +1103,7 @@ export function ChatView({
                         ? activeTitleInfo?.label
                         : `#${activeChannel.name}`
                     } — use @handle or @guardrail`}
-                    className="flex-1 resize-none rounded-xl border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-500/50"
+                    className="flex-1 resize-none rounded-xl border border-zinc-200/90 dark:border-white/[0.09] bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-hidden focus:border-indigo-500/50"
                   />
                   <Button
                     type="submit"
@@ -1178,7 +1178,7 @@ export function ChatView({
               value={threadComposer}
               onChange={(e) => setThreadComposer(e.target.value)}
               placeholder="Reply in thread..."
-              className="flex-1 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-none"
+              className="flex-1 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs outline-hidden"
             />
             <Button type="submit" size="xs" variant="primary" disabled={!threadComposer.trim()}>
               Reply
@@ -1221,7 +1221,7 @@ export function ChatView({
               value={newChannelName}
               onChange={(e) => setNewChannelName(e.target.value)}
               placeholder={newChannelKind === "public" ? "engineering-ops" : "Release War Room"}
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
             />
           </div>
           <div>
@@ -1232,7 +1232,7 @@ export function ChatView({
               value={newChannelTopic}
               onChange={(e) => setNewChannelTopic(e.target.value)}
               placeholder="What is this channel for?"
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
             />
           </div>
           <div>
@@ -1242,7 +1242,7 @@ export function ChatView({
             <select
               value={newChannelNodeId}
               onChange={(e) => setNewChannelNodeId(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
             >
               <option value="">None</option>
               {workNodes.map((n) => (
@@ -1387,7 +1387,7 @@ export function ChatView({
               required
               value={promoteTitle}
               onChange={(e) => setPromoteTitle(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+              className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
             />
           </div>
           {promoteMode === "work_node" ? (
@@ -1399,7 +1399,7 @@ export function ChatView({
                 <select
                   value={promoteNodeType}
                   onChange={(e) => setPromoteNodeType(e.target.value as NodeType)}
-                  className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
                 >
                   <option value="feature">Feature</option>
                   <option value="project">Project</option>
@@ -1415,7 +1415,7 @@ export function ChatView({
                 <select
                   value={promotePriority}
                   onChange={(e) => setPromotePriority(e.target.value as Priority)}
-                  className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
                 >
                   <option value="p0">P0</option>
                   <option value="p1">P1</option>
@@ -1433,7 +1433,7 @@ export function ChatView({
                 required
                 value={promoteTargetNodeId}
                 onChange={(e) => setPromoteTargetNodeId(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none"
+                className="w-full rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-hidden"
               >
                 {workNodes.map((n) => (
                   <option key={n.id} value={n.id}>

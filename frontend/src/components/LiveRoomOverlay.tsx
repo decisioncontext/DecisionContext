@@ -855,7 +855,7 @@ export function LiveRoomOverlay({
                 value={utterance}
                 onChange={(e) => setUtterance(e.target.value)}
                 placeholder="Post live note, @room question, or Decision: ..."
-                className="flex-1 bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+                className="flex-1 bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden"
               />
               <Button type="submit" size="xs" variant="primary" disabled={sending}>
                 <Send className="h-3 w-3" /> Send
@@ -944,7 +944,7 @@ export function LiveRoomOverlay({
                 value={canvasInput}
                 onChange={(e) => setCanvasInput(e.target.value)}
                 placeholder="Add canvas item..."
-                className="flex-1 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
+                className="flex-1 rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-1 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-hidden"
               />
               <Button type="submit" size="xs" variant="secondary">
                 <Plus className="h-3.5 w-3.5" />

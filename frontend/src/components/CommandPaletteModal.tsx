@@ -169,7 +169,7 @@ export function CommandPaletteModal({
             onKeyDown={onSearchKey}
             aria-label="Search or ask a question"
             placeholder="Find a project or decision, or ask a question"
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden"
           />
           <Button
             type="button"

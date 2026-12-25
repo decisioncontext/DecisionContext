@@ -1,218 +1,257 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source(none);
+@config "../../tailwind.config.ts";
 
-/*
- * DecisionContext tokens
- * Light: cool stone canvas, white working surface, spruce accent.
- * Dark: deep green-black graphite, never pure black.
- */
-:root {
-  --font-sans: "IBM Plex Sans";
-  --font-mono: "IBM Plex Mono";
-  --surface-0: 239 241 239; /* canvas, behind panels */
-  --surface-1: 255 255 255; /* working surface */
-  --surface-2: 247 248 247; /* inset / secondary */
-  --surface-3: 236 238 236;
-  --border-subtle: 225 228 225;
-  --text-primary: #1c1f1e;
-  --text-secondary: #525855;
-  --accent: 16 108 97;
-  --accent-muted: 238 247 245;
-  color-scheme: light;
+/* Fixed line heights: Tailwind 4 has ratios, which smaller text inside would inherit. */
+@theme {
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
 }
 
-.dark {
-  --surface-0: 19 22 21;
-  --surface-1: 26 29 28;
-  --surface-2: 32 36 35;
-  --surface-3: 42 46 45;
-  --border-subtle: 46 51 49;
-  --text-primary: #eff1ef;
-  --text-secondary: #989e9a;
-  --accent: 63 164 148;
-  --accent-muted: 13 58 54;
-  color-scheme: dark;
-}
+/* Touch screens have no hover, but a tap counts as one: controls that appear on hover stay reachable. */
+@custom-variant hover (&:hover);
 
-html,
-body {
-  height: 100%;
-  background-color: rgb(var(--surface-0));
-  color: var(--text-primary);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* Dark mode: Tailwind's white-alpha borders read too bright on green-black; soften them. */
-.dark [class*="border-white/"] {
-  border-color: rgb(var(--border-subtle));
-}
-
-:focus-visible {
-  outline: 2px solid rgb(var(--accent) / 0.55);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* Defaults the app was designed with, which Tailwind 4 changed. */
+@layer base {
   *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: #e5e7eb;
   }
-}
-
-/* Floating panels (live room dock) */
-.glass-panel {
-  background-color: rgb(var(--surface-1));
-  box-shadow: 0 1px 2px rgba(19, 22, 21, 0.06), 0 16px 40px -12px rgba(19, 22, 21, 0.22);
-}
-
-.dark .glass-panel {
-  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
-}
-
-.surface-card {
-  border-radius: 0.5rem;
-  border: 1px solid rgb(var(--border-subtle));
-  background-color: rgb(var(--surface-1));
-}
-
-/* Thin scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(108, 115, 112, 0.28);
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(108, 115, 112, 0.5);
-  background-clip: content-box;
-}
-
-/* Living spec editor (TipTap) */
-.ProseMirror {
-  outline: none;
-  min-height: 320px;
-  line-height: 1.65;
-}
-
-.ProseMirror h1 {
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.ProseMirror h2 {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-top: 1.25rem;
-  margin-bottom: 0.4rem;
-}
-
-.ProseMirror code {
-  border-radius: 0.25rem;
-  background-color: rgb(var(--surface-3));
-  padding: 0.1rem 0.3rem;
-  font-size: 0.86em;
-}
-
-.ProseMirror p.is-editor-empty:first-child::before {
-  color: #989e9a;
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  pointer-events: none;
-}
-
-.ProseMirror ul[data-type="taskList"] {
-  list-style: none;
-  padding: 0;
-}
-
-.ProseMirror ul[data-type="taskList"] li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-}
-
-.ProseMirror ul[data-type="taskList"] li > label {
-  margin-top: 0.2rem;
-  user-select: none;
-}
-
-.ProseMirror ul[data-type="taskList"] li > div {
-  flex: 1;
-}
-
-.ProseMirror ul[data-type="taskList"] li > div > p {
-  margin: 0;
-}
-
-.ProseMirror input[type="checkbox"] {
-  accent-color: rgb(var(--accent));
-}
-
-/* iOS zooms the page when a focused field's text is under 16px. */
-@media (pointer: coarse) {
-  input,
-  textarea,
-  select {
-    font-size: 16px !important;
+  ::placeholder {
+    color: #9ca3af;
+    opacity: 1;
   }
-}
-
-/* The inline-code look must not apply inside code blocks, where it hides the text. */
-.ProseMirror pre code {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-}
-
-/* Typography adds literal backticks around inline code. */
-.prose code::before,
-.prose code::after {
-  content: none !important;
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /*
- * Readable small text: the lighter greys fall below 3:1 on our surfaces. :where() keeps the
- * specificity low, so hover: and dark: variants on the same element still win.
+ * Our own rules share the layer of Tailwind's classes. Outside a layer they would win over all of
+ * them, including hover: and dark: variants.
  */
-.text-zinc-400,
-.placeholder\:text-zinc-400::placeholder {
-  color: #696973;
-}
-:where(.dark) .text-zinc-400,
-:where(.dark) .text-zinc-500,
-:where(.dark) .placeholder\:text-zinc-400::placeholder {
-  color: #a1a1aa;
-}
-:where(html:not(.dark)) .text-emerald-500 {
-  color: #047857;
-}
-:where(html:not(.dark)) .text-amber-500 {
-  color: #b45309;
+@layer utilities {
+  /*
+   * DecisionContext tokens
+   * Light: cool stone canvas, white working surface, spruce accent.
+   * Dark: deep green-black graphite, never pure black.
+   */
+  :root {
+    --font-sans: "IBM Plex Sans";
+    --font-mono: "IBM Plex Mono";
+    --surface-0: 239 241 239; /* canvas, behind panels */
+    --surface-1: 255 255 255; /* working surface */
+    --surface-2: 247 248 247; /* inset / secondary */
+    --surface-3: 236 238 236;
+    --border-subtle: 225 228 225;
+    --text-primary: #1c1f1e;
+    --text-secondary: #525855;
+    --accent: 16 108 97;
+    --accent-muted: 238 247 245;
+    color-scheme: light;
+  }
+
+  .dark {
+    --surface-0: 19 22 21;
+    --surface-1: 26 29 28;
+    --surface-2: 32 36 35;
+    --surface-3: 42 46 45;
+    --border-subtle: 46 51 49;
+    --text-primary: #eff1ef;
+    --text-secondary: #989e9a;
+    --accent: 63 164 148;
+    --accent-muted: 13 58 54;
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+    background-color: rgb(var(--surface-0));
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Dark mode: Tailwind's white-alpha borders read too bright on green-black; soften them. */
+  :where(.dark) [class*="border-white/"] {
+    border-color: rgb(var(--border-subtle));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent) / 0.55);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Floating panels (live room dock) */
+  .glass-panel {
+    background-color: rgb(var(--surface-1));
+    box-shadow: 0 1px 2px rgba(19, 22, 21, 0.06), 0 16px 40px -12px rgba(19, 22, 21, 0.22);
+  }
+
+  .dark .glass-panel {
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  .surface-card {
+    border-radius: 0.5rem;
+    border: 1px solid rgb(var(--border-subtle));
+    background-color: rgb(var(--surface-1));
+  }
+
+  /* Thin scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(108, 115, 112, 0.28);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(108, 115, 112, 0.5);
+    background-clip: content-box;
+  }
+
+  /* Living spec editor (TipTap) */
+  .ProseMirror {
+    outline: none;
+    min-height: 320px;
+    line-height: 1.65;
+  }
+
+  .ProseMirror h1 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .ProseMirror h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-top: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .ProseMirror code {
+    border-radius: 0.25rem;
+    background-color: rgb(var(--surface-3));
+    padding: 0.1rem 0.3rem;
+    font-size: 0.86em;
+  }
+
+  .ProseMirror p.is-editor-empty:first-child::before {
+    color: #989e9a;
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .ProseMirror ul[data-type="taskList"] {
+    list-style: none;
+    padding: 0;
+  }
+
+  .ProseMirror ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .ProseMirror ul[data-type="taskList"] li > label {
+    margin-top: 0.2rem;
+    user-select: none;
+  }
+
+  .ProseMirror ul[data-type="taskList"] li > div {
+    flex: 1;
+  }
+
+  .ProseMirror ul[data-type="taskList"] li > div > p {
+    margin: 0;
+  }
+
+  .ProseMirror input[type="checkbox"] {
+    accent-color: rgb(var(--accent));
+  }
+
+  /* iOS zooms the page when a focused field's text is under 16px. */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* The inline-code look must not apply inside code blocks, where it hides the text. */
+  .ProseMirror pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Typography adds literal backticks around inline code. */
+  .prose code::before,
+  .prose code::after {
+    content: none !important;
+  }
+
+  /*
+   * Readable small text: the lighter greys fall below 3:1 on our surfaces. :where() keeps the
+   * specificity low, so hover: and dark: variants on the same element still win.
+   */
+  .text-zinc-400,
+  .placeholder\:text-zinc-400::placeholder {
+    color: #696973;
+  }
+  :where(.dark) .text-zinc-400,
+  :where(.dark) .text-zinc-500,
+  :where(.dark) .placeholder\:text-zinc-400::placeholder {
+    color: #a1a1aa;
+  }
+  :where(html:not(.dark)) .text-emerald-500 {
+    color: #047857;
+  }
+  :where(html:not(.dark)) .text-amber-500 {
+    color: #b45309;
+  }
 }

@@ -14,7 +14,6 @@ updates:
       editor: { patterns: ["@tiptap/*"], update-types: [major] } # only work together
     ignore:
       - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] } # follows the Node version we run
-      - { dependency-name: "tailwind-merge", update-types: ["version-update:semver-major"] } # 3 is for Tailwind 4
   - package-ecosystem: npm
     directory: /desktop
     schedule: { interval: monthly }

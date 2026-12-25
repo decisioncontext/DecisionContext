@@ -8,6 +8,10 @@
 - Settings for Antigravity, which replaced Gemini CLI for individual users, and for GitHub Copilot, OpenCode and Cline.
 - The stdio bridge tells an agent which project the repository belongs to.
 
+### Changed
+
+- The web app uses Next.js 16, TypeScript 7 and Tailwind CSS 4. It needs Chrome 111, Safari 16.4, Firefox 128 or newer.
+
 ## 0.4.0 (2026-12-24)
 
 ### Upgrading

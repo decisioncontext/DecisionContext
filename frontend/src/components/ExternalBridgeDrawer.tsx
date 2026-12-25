@@ -374,7 +374,7 @@ export function ExternalBridgeDrawer({
                   value={sender}
                   onChange={(e) => setSender(e.target.value)}
                   placeholder="sender@domain.com"
-                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
                 />
               </div>
 
@@ -387,7 +387,7 @@ export function ExternalBridgeDrawer({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Message subject"
-                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 px-3 text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
                 />
               </div>
 
@@ -401,7 +401,7 @@ export function ExternalBridgeDrawer({
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder="Paste external email or alert payload..."
-                  className="w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 p-3 text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-surface-0 p-3 text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
                 />
               </div>
 

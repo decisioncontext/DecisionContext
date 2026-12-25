@@ -373,7 +373,7 @@ export function FocusFeedView({
                             value={replyBody}
                             onChange={(e) => setReplyBody(e.target.value)}
                             placeholder="Write your reply..."
-                            className="w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-surface-1 p-3 text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-none"
+                            className="w-full rounded-lg border border-zinc-200/90 dark:border-white/[0.09] bg-surface-1 p-3 text-xs text-zinc-900 dark:text-zinc-100 focus:border-brand-500/60 focus:outline-hidden"
                           />
                           <div className="flex justify-end gap-2">
                             <Button
@@ -541,7 +541,7 @@ export function FocusFeedView({
                     if (e.key === "Enter") handleSteerSubmit(eventId);
                   }}
                   placeholder="What should be different? AI will suggest it again"
-                  className="flex-1 bg-transparent px-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+                  className="flex-1 bg-transparent px-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden"
                 />
                 <Button
                   size="sm"

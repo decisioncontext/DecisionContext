@@ -129,7 +129,7 @@ export function EmojiPicker({
           }
         }}
         placeholder="Search emoji…"
-        className="mb-2 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-transparent px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-none"
+        className="mb-2 w-full rounded-lg border border-zinc-200/80 dark:border-white/[0.08] bg-transparent px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-brand-500/50 focus:outline-hidden"
       />
       {!query && (
         <div className="mb-1.5 flex gap-1 border-b border-zinc-200/70 dark:border-white/[0.07] pb-1.5">
