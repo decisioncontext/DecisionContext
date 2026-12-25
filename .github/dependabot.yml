@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # a tampered release is usually found within days
+    groups: { backend: { patterns: ["*"], update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # a tampered release is usually found within days
+    groups:
+      frontend: { patterns: ["*"], update-types: [minor, patch] }
+      editor: { patterns: ["@tiptap/*"], update-types: [major] } # only work together
+    ignore:
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] } # follows the Node version we run
+      - { dependency-name: "tailwind-merge", update-types: ["version-update:semver-major"] } # 3 is for Tailwind 4
+  - package-ecosystem: npm
+    directory: /desktop
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # a tampered release is usually found within days
+    groups: { desktop: { patterns: ["*"], update-types: [minor, patch] } }
+    ignore:
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] } # follows the Node version we run
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # a tampered release is usually found within days

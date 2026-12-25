@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    />
+    <title>Share your screen</title>
+    <link rel="stylesheet" href="picker.css" />
+  </head>
+  <body>
+    <div class="picker-shell">
+      <header class="picker-header">
+        <div>
+          <h1>Share your screen</h1>
+          <p class="subtitle">Choose a screen or application window to share in the call.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button id="tab-screen" type="button" class="tab active" data-tab="screen">
+            Screens
+          </button>
+          <button id="tab-window" type="button" class="tab" data-tab="window">
+            Windows
+          </button>
+        </div>
+      </header>
+
+      <main id="sources-grid" class="grid" aria-live="polite"></main>
+
+      <footer class="picker-footer">
+        <label id="audio-row" class="audio-check hidden">
+          <input id="share-audio" type="checkbox" />
+          <span>Share system audio</span>
+        </label>
+        <div class="footer-spacer"></div>
+        <button id="cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="share-btn" type="button" class="btn btn-primary" disabled>Share</button>
+      </footer>
+    </div>
+    <script src="picker.js"></script>
+  </body>
+</html>

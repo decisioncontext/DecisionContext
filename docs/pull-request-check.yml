@@ -1,0 +1,50 @@
+# Comments on a pull request that goes against one of your team's decisions.
+#
+# 1. Copy this file to .github/workflows/decisions.yml in your repository.
+# 2. Copy mcp/decisioncontext_check.py and mcp/decisioncontext_scan.py from DecisionContext to .github/decisioncontext/.
+# 3. Keep your decisions in DECISIONS.md, one list item each. `decisioncontext_scan.py --out DECISIONS.md` makes a first one.
+# 4. Add the secret AI_API_KEY (OpenRouter, or any OpenAI-compatible server with AI_BASE_URL below).
+#
+# The scripts and the decisions come from the branch you merge into, never from the pull request, and none of the
+# pull request's code is run. Its changes are sent to the AI server you chose. Pull requests from forks get no
+# secrets from GitHub, so they are skipped.
+name: Decisions
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: decisions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Compare the change with the decisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: anthropic/claude-sonnet-5.6
+          # AI_BASE_URL: https://api.openai.com/v1
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr diff "$PR" > "$RUNNER_TEMP/change.diff"
+          python3 .github/decisioncontext/decisioncontext_check.py --ai api --decisions DECISIONS.md --diff "$RUNNER_TEMP/change.diff" > "$RUNNER_TEMP/comment.md"
+          cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"
+          old=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- decisioncontext-check -->"))) | .id' | head -n 1)
+          if [ -n "$old" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+          elif grep -q 'goes against' "$RUNNER_TEMP/comment.md"; then
+            gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
+          fi

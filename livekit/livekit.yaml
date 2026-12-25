@@ -1,0 +1,25 @@
+# LiveKit SFU config for DecisionContext calls (meetings, huddles, live rooms).
+# API keys come from the LIVEKIT_KEYS env var ("<key>: <secret>"), never this file.
+# Docs: https://docs.livekit.io/home/self-hosting/deployment/
+port: 7880
+log_level: info
+
+rtc:
+  tcp_port: 7881
+  # Keep this range small enough for Docker to publish; widen it in production.
+  port_range_start: 50000
+  port_range_end: 50100
+  # Local dev: node IP is passed via --node-ip (127.0.0.1). In production, set
+  # LIVEKIT_NODE_IP to the server's public IP, or set use_external_ip: true.
+  use_external_ip: false
+
+# Built-in TURN relay so calls work across NATs/firewalls without a separate coturn.
+# For TURN over TLS (port 443, needed on strict corporate networks) set turn.domain
+# and turn.tls_port with a certificate; see the docs link above.
+turn:
+  enabled: true
+  udp_port: 3478
+
+room:
+  empty_timeout: 300
+  departure_timeout: 20

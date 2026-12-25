@@ -1,0 +1,8 @@
+node_modules
+.next
+.next-*
+*.tsbuildinfo
+.env*
+npm-debug.log*
+Dockerfile
+.dockerignore

@@ -1,0 +1,71 @@
+# Zero-config local Docker quickstart for trying DecisionContext + MCP in 60 seconds.
+# Uses SQLite (persisted in dev_data) and enables the interactive sample workspace.
+# The sample workspace needs no login, so ports are published on this machine only;
+# use docker-compose.yml with APP_ENV=production for multi-user deployments.
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: decisioncontext-backend-dev
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite+aiosqlite:////app/data/decisioncontext.db
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:-local-ephemeral-signing-key-9f4c2e8a7b1d6035a2e9c4f7b8103d5a}
+      ENABLE_SAMPLE_WORKSPACE: "true"
+      ALLOW_SERVER_CREDENTIAL_FALLBACK: "false"
+      AUTO_CREATE_TABLES: "true"
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: lax
+      STORAGE_BACKEND: local
+      UPLOAD_DIR: /app/uploads
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3001}
+      CORS_ORIGINS: http://localhost:3001,http://127.0.0.1:3001
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-haiku-5.5}
+      UVICORN_WORKERS: "1"
+      LOG_JSON: "false"
+    volumes:
+      - dev_data:/app/data
+      - dev_uploads:/app/uploads
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 6
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: decisioncontext-frontend-dev
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8001
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 6
+
+volumes:
+  dev_data:
+  dev_uploads:

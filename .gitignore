@@ -1,0 +1,36 @@
+# Python / Backend
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+*.sqlite*
+backend/uploads/
+.pytest_cache/
+**/.pytest_cache/
+
+# Environment & Secrets
+*.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Frontend / Node
+frontend/node_modules/
+frontend/.next*/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+
+# Local HTTPS proxy state (generated Caddyfile, CA cert)
+.lan-https/
+
+# Desktop app (Electron)
+desktop/node_modules/
+desktop/dist-electron/
+desktop/release/

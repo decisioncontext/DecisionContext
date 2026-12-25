@@ -1,0 +1,119 @@
+name: Security
+
+# Runs on every push, so a problem is found before it reaches main, and once a week,
+# because new vulnerabilities are published for code that has not changed.
+# Every scanner is pinned to an exact fingerprint: a tampered release under the same name won't run.
+on:
+  push:
+    branches-ignore: ["dependabot/**"]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Leaked secrets (TruffleHog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: ghcr.io/trufflesecurity/trufflehog:3.101.0@sha256:690ced359cf0dbb746e191ec3e418e0624aeb7af919944128137ce5220e0bdbf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history: a deleted key is still readable in an old commit
+          persist-credentials: false
+      # The excluded test holds made-up keys, to check that they are removed from decisions.
+      # "verified" keys were tried and work; "unknown" ones could not be tried.
+      - run: docker run --rm -v "$PWD:/repo:ro" "$IMAGE" git file:///repo --results=verified,unknown --exclude-paths /repo/.github/trufflehog-exclude.txt --fail --no-update
+
+  dependencies:
+    name: Vulnerable packages (OSV-Scanner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: >-
+          docker run --rm -v "$PWD:/src:ro" "$IMAGE" scan source
+          --lockfile /src/backend/requirements.txt
+          --lockfile /src/frontend/package-lock.json
+          --lockfile /src/desktop/package-lock.json
+
+  code:
+    name: Unsafe code (Semgrep and Bandit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Rules left out: secrets are TruffleHog's job and Bandit checks urlopen; ws:// is right on a local
+      # network without HTTPS; the NaN rule is for Django; the log rule only concerns our own proxy's paths.
+      - name: Semgrep
+        run: >-
+          docker run --rm -v "$PWD:/src" -w /src "$IMAGE" semgrep scan
+          --config p/default --config p/python --config p/typescript --config p/react
+          --exclude-rule generic.secrets.security.detected-mailgun-api-key.detected-mailgun-api-key
+          --exclude-rule python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+          --exclude-rule javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
+          --exclude-rule python.django.security.nan-injection.nan-injection
+          --exclude-rule javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring
+          --metrics off --error
+      - name: Bandit
+        if: always()
+        run: |
+          pip install --quiet bandit==1.9.4
+          bandit -r backend/app mcp scripts benchmark -x benchmark/app --severity-level medium --confidence-level medium
+
+  images:
+    name: Docker images (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [backend, frontend]
+    env:
+      IMAGE: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t "decisioncontext-$PART" "./$PART"
+      # The scanner gets a file, not access to Docker itself.
+      - run: mkdir scan && docker save "decisioncontext-$PART" -o scan/image.tar
+      - run: >-
+          docker run --rm -v "$PWD/scan:/scan:ro" "$IMAGE" image --input /scan/image.tar
+          --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+
+  workflows:
+    name: GitHub workflows (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --quiet zizmor==1.33.1
+          zizmor --offline .github/workflows docs/pull-request-check.yml

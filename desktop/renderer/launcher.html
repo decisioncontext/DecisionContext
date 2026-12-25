@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    />
+    <title>Connect to DecisionContext</title>
+    <link rel="stylesheet" href="launcher.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 16 16" class="brand-svg" fill="none">
+              <path d="M6 3.5v9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <path d="M3.75 5.5 6 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+              <circle cx="11" cy="10.5" r="2" fill="currentColor" />
+            </svg>
+          </span>
+          <div>
+            <h1>DecisionContext</h1>
+            <p class="subtitle">Connect to a local, LAN, or hosted workspace</p>
+          </div>
+        </div>
+        <span id="version-badge" class="version-pill">v0.4.0</span>
+      </header>
+
+      <div id="status-banner" class="banner hidden" role="alert">
+        <div id="status-message" class="banner-text"></div>
+        <div id="cert-details" class="cert-box hidden">
+          <div><strong>Host:</strong> <span id="cert-host"></span></div>
+          <div><strong>Subject:</strong> <span id="cert-subject"></span></div>
+          <div><strong>Issuer:</strong> <span id="cert-issuer"></span></div>
+          <div class="mono"><strong>SHA-256:</strong> <span id="cert-fp"></span></div>
+        </div>
+        <div id="cert-actions" class="banner-actions hidden">
+          <button id="trust-cert-btn" type="button" class="btn btn-primary">
+            Trust LAN Certificate &amp; Connect
+          </button>
+        </div>
+      </div>
+
+      <section class="card">
+        <form id="connect-form" class="form">
+          <div class="field">
+            <label for="server-url">Server URL</label>
+            <input
+              id="server-url"
+              type="text"
+              placeholder="http://127.0.0.1:3001 or https://192.168.1.50:8443"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="server-name">Label <span class="muted">(optional)</span></label>
+            <input
+              id="server-name"
+              type="text"
+              placeholder="e.g. Local Dev, Engineering LAN, Production"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="quick-row">
+            <button id="quick-local-btn" type="button" class="pill-btn">
+              Local Dev (127.0.0.1:3001)
+            </button>
+            <span class="hint">Supports LAN HTTPS from <code>scripts/lan-share.sh</code></span>
+          </div>
+
+          <div class="actions">
+            <button id="test-btn" type="button" class="btn btn-secondary">Test</button>
+            <button id="connect-btn" type="submit" class="btn btn-primary">Connect</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Saved Workspaces</h2>
+          <span id="server-count" class="muted">0 saved</span>
+        </div>
+        <div id="servers-list" class="servers-list">
+          <p class="empty-note">No saved servers yet. Enter a URL above to connect.</p>
+        </div>
+      </section>
+
+      <footer class="prefs">
+        <label class="check-row">
+          <input id="pref-tray" type="checkbox" />
+          <span>Minimize to system tray when closing window</span>
+        </label>
+        <label class="check-row">
+          <input id="pref-login" type="checkbox" />
+          <span>Launch at login</span>
+        </label>
+        <div class="certs-row">
+          <span id="trusted-certs-label" class="muted">0 trusted LAN certificates</span>
+          <button id="clear-certs-btn" type="button" class="link-btn">Clear trusted</button>
+        </div>
+      </footer>
+    </div>
+    <script src="launcher.js"></script>
+  </body>
+</html>

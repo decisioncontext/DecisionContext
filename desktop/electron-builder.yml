@@ -1,0 +1,68 @@
+appId: com.decisioncontext.desktop
+productName: DecisionContext
+artifactName: "${productName}-${version}-${os}-${arch}.${ext}"
+directories:
+  buildResources: build
+  output: release
+files:
+  - dist-electron/**/*
+  - renderer/**/*
+  - assets/**/*
+  - package.json
+protocols:
+  - name: DecisionContext
+    schemes:
+      - decisioncontext
+linux:
+  icon: build/icons
+  maintainer: "DecisionContext <support@decisioncontext.local>"
+  category: Network;Chat;Office;
+  desktop:
+    entry:
+      Name: DecisionContext
+      Comment: AI-Native Unified Workspace
+      MimeType: x-scheme-handler/decisioncontext;
+      StartupWMClass: DecisionContext
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+    - target: tar.gz
+      arch:
+        - x64
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DecisionContext
+mac:
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  extendInfo:
+    NSCameraUsageDescription: DecisionContext needs camera access for Live Rooms, huddles, and meetings.
+    NSMicrophoneUsageDescription: DecisionContext needs microphone access for Live Rooms, huddles, and meetings.
+    NSScreenCaptureUsageDescription: DecisionContext needs screen recording access to share your screen in calls.
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
