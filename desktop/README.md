@@ -37,7 +37,7 @@ When connecting to a self-signed LAN HTTPS server, the launcher probes `/api/hea
 
 ## Download
 
-Linux (`.AppImage`, `.deb`) and Windows (`.exe`) builds are on the [releases page](https://github.com/vantage-security/DecisionContext/releases). They are not signed yet, so Windows warns before the first start; compare the file with `SHA256SUMS.txt`. On macOS, build it yourself as below.
+Linux (`.AppImage`, `.deb`) and Windows (`.exe`) builds are on the [releases page](https://github.com/decisioncontext/DecisionContext/releases). They are not signed yet, so Windows warns before the first start; compare the file with `SHA256SUMS.txt`. On macOS, build it yourself as below.
 
 The desktop app connects to a DecisionContext server; it does not contain one.
 
