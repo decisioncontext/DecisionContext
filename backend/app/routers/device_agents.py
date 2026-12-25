@@ -177,7 +177,7 @@ def _build_configs(request: Request, raw_key: str) -> tuple[str, dict[str, str]]
     cline_json = json.dumps(
         {"mcpServers": {"decisioncontext": {"type": "streamableHttp", "url": mcp_url, "headers": headers}}}, indent=2
     )
-    connect_cmd = f"python3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url {base_url}"
+    connect_cmd = f"python3 mcp/decisioncontext_connect.py --url {base_url}"
     codex_toml = (
         "[mcp_servers.decisioncontext]\n"
         f'url = "{mcp_url}"\n'

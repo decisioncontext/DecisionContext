@@ -28,20 +28,20 @@ You can rotate (`POST /api/device-agents/{id}/rotate`) or revoke (`DELETE /api/d
 
 ### All at once (recommended)
 
-In the repository you work in, run:
+In your copy of the DecisionContext folder, run:
 
 ```bash
-python3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url http://localhost:8001
+python3 mcp/decisioncontext_connect.py
 ```
 
-It asks for the key, then:
+If DecisionContext runs on another computer, clone the code on yours too and add that address, such as `--url https://decisions.example.com`. The command asks for the key, then:
 
 1. finds Claude Code, Codex, Antigravity, Gemini CLI, Cursor, GitHub Copilot, OpenCode and Cline on your computer,
 2. adds DecisionContext to each one's own settings and leaves everything else in them as it is,
 3. tests the connection,
-4. asks which project the repository belongs to, and sets up [automatic decisions](#5-keep-decisions-from-coding-sessions) for Claude Code, Codex and Gemini CLI.
+4. asks for the repository you work in and the project it belongs to, and sets up [automatic decisions](#5-keep-decisions-from-coding-sessions) for Claude Code, Codex and Gemini CLI.
 
-Restart open sessions afterwards. Run it again in each repository you want to connect.
+Restart open sessions afterwards. To connect another repository, run it again, from there or with `--folder ~/code/shop`. It remembers the address and the key.
 
 - **Only some agents:** `--tools antigravity,cursor`. **No project:** `--no-project`.
 - **Check it:** `--status`. **Undo it:** `--remove`.

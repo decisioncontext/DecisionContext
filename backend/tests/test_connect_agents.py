@@ -4,9 +4,12 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import pty
+import select
 import stat
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -133,3 +136,71 @@ def test_the_saved_key_never_goes_to_another_address(server: str, computer: Comp
     (saved / "connection.json").write_text(json.dumps({"url": server, "token": "ctx_agt_saved"}))
     other = computer.run("decisioncontext_mcp.py", "--url", "http://127.0.0.1:9", "--check")
     assert other.returncode == 2 and "No agent key" in other.stderr
+
+
+def type_in(computer: Computer, folder: Path, *args: str, answers: list[tuple[str, str]]) -> tuple[int, str]:
+    """Run the command in a terminal and type each answer when its question appears."""
+    pid, terminal = pty.fork()
+    if pid == 0:
+        os.chdir(folder)
+        env = {"HOME": str(computer.home), "PATH": f"{computer.bin}:/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"}
+        os.execve(sys.executable, [sys.executable, str(MCP / "decisioncontext_connect.py"), *args], env)
+    seen, start, end = "", 0, time.time() + 60
+    while time.time() < end:
+        if select.select([terminal], [], [], 0.2)[0]:
+            try:
+                data = os.read(terminal, 4096)
+            except OSError:
+                break
+            if not data:
+                break
+            seen += data.decode(errors="replace")
+        if answers and answers[0][0] in seen[start:]:
+            start = len(seen)
+            os.write(terminal, (answers.pop(0)[1] + "\n").encode())
+    os.close(terminal)
+    return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]), seen
+
+
+def test_a_newcomer_runs_it_in_the_folder_they_just_cloned(server: str, computer: Computer):  # noqa: F811
+    ana = found(server, "Paper Boats", "Ana Silva")
+    shop = api(server, "POST", "/api/nodes", ana, {"title": "Shop", "living_spec": "# Shop\n"})
+    key = key_for(server, ana, 3)["api_key"]
+    computer.install("claude")
+    code, seen = type_in(computer, MCP.parent, "--url", server, answers=[
+        ("Paste the key", key),
+        ("Folder of the repository", "~/nowhere"),  # a typo is asked again
+        ("Folder of the repository", str(computer.repo / "src")),
+        ("Number:", "99"),
+        ("Number:", "1"),
+    ])
+    assert code == 0, seen
+    assert key not in seen and "There is no folder" in seen and "Type a number from 1" in seen
+    projects = computer.json(".config", "decisioncontext", "capture.json")["projects"]
+    assert {folder: p["node_id"] for folder, p in projects.items()} == {str(computer.repo): shop["id"]}
+
+
+def test_messages_say_what_to_do_next(server: str, computer: Computer):  # noqa: F811
+    nothing = computer.connect("--url", "http://127.0.0.1:9", "--tools", "cursor", key="ctx_agt_x")
+    assert "Start DecisionContext first" in nothing.stderr
+    wrong = computer.connect("--url", server, "--tools", "cursor", key="ctx_agt_x")
+    assert "does not accept this key" in wrong.stderr
+    no_key = computer.connect("--url", server, "--tools", "cursor")
+    assert no_key.returncode == 1 and "No key was given" in no_key.stderr
+    assert "Traceback" not in nothing.stderr + wrong.stderr + no_key.stderr
+    assert "was not set up" in computer.connect("--remove", "--tools", "cursor").stdout
+    assert not (computer.home / ".cursor").exists()
+
+
+def test_the_next_repository_needs_no_key(server: str, computer: Computer):  # noqa: F811
+    """The app shows a key only once, so asking for it again would mean creating another."""
+    ana = found(server, "Paper Boats", "Ana Silva")
+    key = key_for(server, ana, 3)["api_key"]
+    early = computer.connect("--url", server, "--tools", "cursor", key=key)
+    assert early.returncode == 1 and "Create one in DecisionContext, then run this again" in early.stderr
+    shop = api(server, "POST", "/api/nodes", ana, {"title": "Shop", "living_spec": "# Shop\n"})
+    again = computer.connect("--tools", "cursor", "--project", shop["id"])  # no key and no address
+    assert again.returncode == 0, again.stderr
+    assert "Using the key saved" in again.stdout and 'belongs to "Shop"' in again.stdout
+    other = computer.connect("--url", "http://127.0.0.1:9", "--tools", "cursor")
+    assert "Start DecisionContext first" in other.stderr

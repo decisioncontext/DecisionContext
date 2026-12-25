@@ -27,20 +27,22 @@ You can start with one developer and one repository. Chat, tasks, meetings, call
 
 ## Try it
 
-You need Docker, but no AI key and no database setup. Get the code and start it:
+You need Docker, but no AI key and no database setup. Get the code and start it. The first start builds everything and can take several minutes; later ones take seconds:
 
 ```bash
 git clone https://github.com/decisioncontext/DecisionContext.git && cd DecisionContext
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-Open **`http://localhost:3001`** and create or open a project. Then click **Connect AI agent** in the top bar to get a key.
+Open **`http://localhost:3001`** and create a workspace, or open the sample one to look around. Create a project for the repository you work in.
 
-**Connect your coding agents.** In the repository you work in, run this and paste the key when it asks. It finds the agents on your computer, connects them and tests the connection:
+**Connect your coding agents.** Click **Connect AI agent** in the top bar and generate a key. Then run this in the DecisionContext folder:
 
 ```bash
-python3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url http://localhost:8001
+python3 mcp/decisioncontext_connect.py
 ```
+
+It finds the agents on your computer, asks for the key and your repository, connects them and tests the connection. Start a new session in your repository, and decide something: "We'll use Stripe, because it handles tax." The suggestion appears in **Needs you**.
 
 | Agent | Reads your decisions | Hands over new ones | Tested with the real program |
 | :--- | :--- | :--- | :--- |
