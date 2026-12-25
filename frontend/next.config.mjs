@@ -17,6 +17,7 @@ const CSP_HEADER = [
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  agentRules: false, // "next dev" would write its own frontend/AGENTS.md
   // Dev only: hostnames (e.g. a LAN IP behind scripts/lan-share.sh) allowed to load
   // dev assets and hot-reload. Comma-separated; ignored by production builds.
   allowedDevOrigins: (process.env.NEXT_ALLOWED_DEV_ORIGINS || "")
