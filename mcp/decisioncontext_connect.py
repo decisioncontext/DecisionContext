@@ -5,7 +5,8 @@ It finds the agents you have, adds DecisionContext to each one's own settings an
 They all start the bridge next to this file (decisioncontext_mcp.py), which reads the address and the key from
 one file that only you can read, so no agent's settings contain the key.
 
-  python3 mcp/decisioncontext_connect.py --url http://localhost:8001   # run in your repository
+  python3 mcp/decisioncontext_connect.py                               # asks for what it needs
+  python3 mcp/decisioncontext_connect.py --folder ~/code/shop          # another repository, same key
   python3 mcp/decisioncontext_connect.py --tools antigravity,cursor    # only these
   python3 mcp/decisioncontext_connect.py --status
   python3 mcp/decisioncontext_connect.py --remove
@@ -21,6 +22,8 @@ import re
 import shutil
 import subprocess  # nosec B404 - runs only the agents' own "mcp add" and our bridge
 import sys
+import urllib.error
+import urllib.request
 
 import decisioncontext_capture as capture
 
@@ -101,7 +104,7 @@ class NotChanged(Exception):
     """This agent's settings were left as they are; the text says why."""
 
 
-def edit_file(path: Path, entry: dict | None) -> None:
+def edit_file(path: Path, entry: dict | None) -> bool:
     """Set or remove only our own entry. A file we can't read safely, such as one with comments, is not touched."""
     path = path.resolve()  # a link stays a link
     try:
@@ -115,7 +118,7 @@ def edit_file(path: Path, entry: dict | None) -> None:
     if not isinstance(settings, dict) or not isinstance(settings.get("mcpServers", {}), dict):
         raise NotChanged(f"{path} is not in the expected format")
     if entry is None and NAME not in settings.get("mcpServers", {}):
-        return
+        return False
     servers = settings.setdefault("mcpServers", {})
     if entry is None:
         del servers[NAME]
@@ -124,6 +127,7 @@ def edit_file(path: Path, entry: dict | None) -> None:
     mode = path.stat().st_mode & 0o777 if path.exists() else 0o600
     capture.write_private(path, json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
     path.chmod(mode)
+    return True
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess:
@@ -147,15 +151,14 @@ def connect(tool: dict) -> None:
         raise NotChanged((done.stderr or done.stdout).strip().splitlines()[-1][:200] if (done.stderr or done.stdout).strip() else "its own command failed")
 
 
-def disconnect(tool: dict) -> None:
+def disconnect(tool: dict) -> bool:
+    """Whether there was something to remove."""
     if "file" in tool:
-        edit_file(tool["file"](), None)
-    elif "remove" in tool:
+        return edit_file(tool["file"](), None)
+    if "remove" in tool:
         exe = tool["found"]()
-        if exe:
-            run(tool["remove"](exe))
-    else:
-        raise NotChanged(tool["by_hand_to_remove"])
+        return bool(exe) and run(tool["remove"](exe)).returncode == 0
+    raise NotChanged(tool["by_hand_to_remove"])
 
 
 def chosen_tools(names: str | None) -> list[str]:
@@ -182,21 +185,94 @@ def repository(folder: Path) -> Path | None:
     return next((f for f in (folder, *folder.parents) if (f / ".git").exists()), None)
 
 
+def work_folder(args: argparse.Namespace) -> Path | None:
+    """The repository to connect. Right after cloning DecisionContext people are in its folder, but work in another."""
+    folder = Path(args.folder or ".").resolve()
+    top = repository(folder)
+    if args.folder or (top and top != BRIDGE.parent.parent):
+        return top or folder
+    if not sys.stdin.isatty():
+        return None
+    while True:
+        try:
+            answer = input("Folder of the repository you work in (Enter to skip): ").strip().strip("'\"")
+        except EOFError:
+            return None
+        if not answer:
+            return None
+        folder = Path(answer).expanduser().resolve()
+        if folder.is_dir():
+            return repository(folder) or folder
+        print(f"There is no folder {folder}.")
+
+
+def answers(url: str) -> bool:
+    """Whether anything is running at this address; asked before the key, so nobody pastes one for nothing."""
+    try:
+        capture.OPENER.open(urllib.request.Request(url, method="HEAD"), timeout=10).close()
+    except urllib.error.HTTPError:
+        return True
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def saved_connection() -> dict:
+    try:
+        saved = json.loads(CONNECTION.read_text(encoding="utf-8"))
+        return saved if isinstance(saved, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def refused(url: str, key: str) -> str | None:
+    """Why DecisionContext doesn't take this key, or None if it does."""
+    try:
+        capture.call_tool(url, key, "list_accessible_nodes", {"limit": 1}, 15)
+    except (OSError, ValueError, capture.ToolError) as exc:
+        if str(exc) in ("HTTP 401", "HTTP 403"):
+            return "DecisionContext does not accept this key. Copy the whole key, or create a new one with Connect AI agent"
+        return f"{url} did not answer like DecisionContext does ({exc})"
+    return None
+
+
+def get_key(url: str) -> str:
+    """The app shows a key only once, so the saved one is used again for the next repository."""
+    key = os.environ.get("DECISIONCONTEXT_AGENT_TOKEN", "").strip()
+    if key:
+        return key
+    saved = saved_connection()
+    if saved.get("url") == url and saved.get("token") and refused(url, saved["token"]) is None:
+        print("Using the key saved on this computer. For another one, run this with --remove first.")
+        return saved["token"]
+    print("You need an agent key: in DecisionContext, click Connect AI agent, then Generate Agent Token.")
+    try:
+        return getpass.getpass("Paste the key (ctx_agt_..., it is not shown): ").strip()
+    except EOFError:
+        return ""
+
+
 def set_up(args: argparse.Namespace) -> int:
     names = chosen_tools(args.tools)
     if not names:
         print(f"No coding agent was found on this computer. Name yours with --tools: {', '.join(TOOLS)}.", file=sys.stderr)
         return 1
-    url = args.url.rstrip("/")
+    url = (args.url or saved_connection().get("url") or "http://localhost:8001").rstrip("/")
     if not re.match(r"https?://", url):
         print("The address must start with http:// or https://", file=sys.stderr)
         return 2
-    print(("Connecting: " if args.tools else "Found: ") + ", ".join(TOOLS[n]["name"] for n in names))
-    token = (os.environ.get("DECISIONCONTEXT_AGENT_TOKEN") or getpass.getpass("Agent key (ctx_agt_..., not shown): ")).strip()
-    try:
-        capture.call_tool(url, token, "list_accessible_nodes", {"limit": 1}, 15)
-    except (OSError, ValueError, capture.ToolError) as exc:
-        print(f"Could not reach DecisionContext with this address and key: {exc}. Nothing was changed.", file=sys.stderr)
+    print(("Connecting: " if args.tools else "Found: ") + ", ".join(TOOLS[n]["name"] for n in names), flush=True)
+    if not answers(url):
+        print(f"Nothing answers at {url}. Start DecisionContext first, or name its address with --url. "
+              "Nothing was changed.", file=sys.stderr)
+        return 1
+    token = get_key(url)
+    if not token:
+        print("No key was given. Nothing was changed. Without a terminal, set DECISIONCONTEXT_AGENT_TOKEN.", file=sys.stderr)
+        return 1
+    why = refused(url, token)
+    if why:
+        print(f"{why}. Nothing was changed.", file=sys.stderr)
         return 1
     capture.write_private(CONNECTION, json.dumps({"url": url, "token": token}, indent=2))
     connected = []
@@ -217,15 +293,14 @@ def set_up(args: argparse.Namespace) -> int:
     print(f"Tested: reached {result.get('workspace') or 'DecisionContext'} as @{result.get('actor')}, {result['tools_count']} tools.")
     if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1|\[::1\])(:|/|$)", url):
         print("Warning: this address is not encrypted, so others on the network could read the key. Use https.")
-    folder = Path(args.folder).resolve()
-    top = repository(folder) or (folder if args.project else None)
+    top = None if args.no_project else work_folder(args)
     hooks = [TOOLS[n]["capture"] for n in connected if TOOLS[n].get("capture")]
-    if not args.no_project and top:
+    if top:
         status = capture.connect_folder(top, url, token, args.project, hooks)
         if status:
             return status
     elif not args.no_project:
-        print("Run this again inside a repository to choose the project it belongs to.")
+        print("No repository was connected to a project. To do that, run this again with --folder and its path.")
     print(f"The key is in {capture.HOME}, which only you can read. Restart open sessions to begin.")
     return 0
 
@@ -246,10 +321,10 @@ def show_status() -> int:
 def take_out(args: argparse.Namespace) -> int:
     for name in chosen_tools(args.tools):
         try:
-            disconnect(TOOLS[name])
-            print(f"  removed      {TOOLS[name]['name']}")
+            done = disconnect(TOOLS[name])
+            print(f"  {'removed' if done else 'was not set up':14} {TOOLS[name]['name']}")
         except (NotChanged, OSError) as exc:
-            print(f"  not removed  {TOOLS[name]['name']}: {exc}")
+            print(f"  {'not removed':14} {TOOLS[name]['name']}: {exc}")
     if not args.tools:
         CONNECTION.unlink(missing_ok=True)
         print("The key still works until you revoke it in Settings. To stop keeping decisions from a repository, run "
@@ -259,9 +334,10 @@ def take_out(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Connect the coding agents on this computer to DecisionContext")
-    parser.add_argument("--url", default=os.environ.get("DECISIONCONTEXT_URL", "http://localhost:8001"))
+    parser.add_argument("--url", default=os.environ.get("DECISIONCONTEXT_URL"),
+                        help="address of DecisionContext (default: the last one used, or http://localhost:8001)")
     parser.add_argument("--tools", help=f"only these, separated by commas: {', '.join(TOOLS)}")
-    parser.add_argument("--folder", default=".", help="the repository to connect to a project")
+    parser.add_argument("--folder", help="the repository to connect to a project (default: the one you are in)")
     parser.add_argument("--project", help="project ID; asked for if left out")
     parser.add_argument("--no-project", action="store_true", help="don't connect this repository to a project")
     parser.add_argument("--status", action="store_true", help="show and test what is set up")
@@ -273,4 +349,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("\nStopped.", file=sys.stderr)
+        raise SystemExit(130) from None

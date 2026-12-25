@@ -339,7 +339,7 @@ export function SettingsModal({
       JSON.stringify({ mcpServers: { decisioncontext: entry } }, null, 2);
     const jsonSnippet = servers({ type: "http", url: mcpEndpoint, headers });
     return {
-      connect: `# Finds the coding agents on your computer and connects them. Run it in your repository\n# and paste the key above when it asks.\npython3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url ${mcpEndpoint}`,
+      connect: `# Finds the coding agents on your computer and connects them. Run it in your copy of the\n# DecisionContext folder and paste the key above when it asks.\npython3 mcp/decisioncontext_connect.py --url ${mcpEndpoint}`,
       antigravity: servers({ serverUrl: mcpEndpoint, headers }),
       copilot: servers({ type: "http", url: mcpEndpoint, headers, tools: ["*"] }),
       opencode: JSON.stringify(

@@ -8,7 +8,7 @@ This gets DecisionContext running locally with a sample workspace, so you can cl
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-Open `http://localhost:3001`. This runs the sample workspace on SQLite with no API keys. It's for trying DecisionContext on your own machine only; don't expose it to a network. Then skip to [step 3](#3-take-the-tour).
+The first start builds everything and can take several minutes. Then open `http://localhost:3001`. This runs the sample workspace on SQLite with no API keys. It's for trying DecisionContext on your own machine only; don't expose it to a network. Then skip to [step 3](#3-take-the-tour).
 
 ## 1. Install (local development)
 

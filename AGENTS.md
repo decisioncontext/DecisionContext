@@ -60,7 +60,7 @@ cd frontend && NEXT_DIST_DIR=.next-verify npm run build
 
 ## 4. Connecting Local Device Agents (Claude Code, Codex, Antigravity, Cursor and others)
 
-Users can register a local agent and generate a scoped `ctx_agt_...` token in **Workspace Settings → Device Agents** (or via `/api/device-agents`). `python3 mcp/decisioncontext_connect.py --url http://localhost:8001` finds the coding agents on a computer and connects them all. `docs/agents-mcp.md` has the settings for each. By hand, agents connect using MCP in either of two modes:
+Users can register a local agent and generate a scoped `ctx_agt_...` token in **Workspace Settings → Device Agents** (or via `/api/device-agents`). `python3 mcp/decisioncontext_connect.py` finds the coding agents on a computer and connects them all. `docs/agents-mcp.md` has the settings for each. By hand, agents connect using MCP in either of two modes:
 
 ### Option A: Native Streamable HTTP MCP (Recommended)
 - Endpoint: `http://localhost:8001/mcp` (alias: `http://localhost:8001/api/mcp/rpc`, or via the frontend proxy at `http://localhost:3001/api/mcp/rpc`)

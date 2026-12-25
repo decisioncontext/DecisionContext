@@ -541,7 +541,7 @@ def connect_folder(folder: Path, url: str, token: str, project: str | None, clie
         print(f"Could not reach DecisionContext with this address and key: {exc}", file=sys.stderr)
         return 1
     if not nodes:
-        print("This key cannot see any project. Create one in DecisionContext first.", file=sys.stderr)
+        print("There is no project yet that this key can see. Create one in DecisionContext, then run this again.", file=sys.stderr)
         return 1
     chosen = next((n for n in nodes if n["id"] == project), None)
     if project and chosen is None:
@@ -550,7 +550,14 @@ def connect_folder(folder: Path, url: str, token: str, project: str | None, clie
     if chosen is None:
         for i, n in enumerate(nodes, 1):
             print(f"{i:3}. {n['title']}")
-        answer = input("Which project is this repository part of? Number: ").strip()
+        for _ in range(3):
+            try:
+                answer = input(f"Which project is {folder.name} part of? Number: ").strip()
+            except EOFError:
+                answer = ""
+            if not answer or (answer.isdigit() and 1 <= int(answer) <= len(nodes)):
+                break
+            print(f"Type a number from 1 to {len(nodes)}, or press Enter to stop.")
         if not answer.isdigit() or not 1 <= int(answer) <= len(nodes):
             print("No project was chosen, so this repository was not changed.", file=sys.stderr)
             return 1
