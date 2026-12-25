@@ -370,6 +370,11 @@ def test_device_agent_keys_rbac_safety_gates_and_mcp_http(
     assert "evil.attacker.tld" not in spoof_data["mcp_http_url"]
     gemini_cfg = json.loads(spoof_data["configs"]["gemini_json"])
     assert "httpUrl" in gemini_cfg["mcpServers"]["decisioncontext"]
+    # Antigravity took over from Gemini CLI, but refuses its "httpUrl".
+    antigravity = json.loads(spoof_data["configs"]["antigravity_json"])["mcpServers"]["decisioncontext"]
+    assert set(antigravity) == {"serverUrl", "headers"} and antigravity["serverUrl"] == spoof_data["mcp_http_url"]
+    assert json.loads(spoof_data["configs"]["opencode_json"])["mcp"]["servers"]["decisioncontext"]["type"] == "remote"
+    assert spoof_data["api_key"] not in spoof_data["configs"]["connect_cmd"]
     client.delete(f"/api/device-agents/{spoof_data['agent']['id']}", headers=_bearer(eng_token))
 
     allowed_fwd = client.post(

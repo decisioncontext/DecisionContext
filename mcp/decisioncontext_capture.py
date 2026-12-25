@@ -520,13 +520,21 @@ def edit_hooks(folder: Path, install: bool, client: str = "claude") -> Path:
 
 
 def setup(args: argparse.Namespace) -> int:
-    folder = Path(args.folder).resolve()
     url = args.url.rstrip("/")
     if not re.match(r"https?://", url):
         print("The address must start with http:// or https://", file=sys.stderr)
         return 2
     token = os.environ.get("DECISIONCONTEXT_AGENT_TOKEN") or getpass.getpass("Agent key (ctx_agt_..., not shown): ")
-    token = token.strip()
+    status = connect_folder(Path(args.folder).resolve(), url, token.strip(), args.project, [args.client])
+    if status == 0 and url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1|\[::1\])(:|/|$)", url):
+        print("Warning: this address is not encrypted, so others on the network could read the key. Use https.")
+    if status == 0:
+        print(f"Key: {CONFIG} (only you can read it). Start a new session here to begin.")
+    return status
+
+
+def connect_folder(folder: Path, url: str, token: str, project: str | None, clients: list[str]) -> int:
+    """Remember which project a repository belongs to, and add the hooks of these clients."""
     try:
         nodes = call_tool(url, token, "list_accessible_nodes", {"limit": 100}, 15).get("nodes", [])
     except (OSError, ValueError, ToolError) as exc:
@@ -535,8 +543,8 @@ def setup(args: argparse.Namespace) -> int:
     if not nodes:
         print("This key cannot see any project. Create one in DecisionContext first.", file=sys.stderr)
         return 1
-    chosen = next((n for n in nodes if n["id"] == args.project), None)
-    if args.project and chosen is None:
+    chosen = next((n for n in nodes if n["id"] == project), None)
+    if project and chosen is None:
         print("This key cannot see that project.", file=sys.stderr)
         return 1
     if chosen is None:
@@ -544,28 +552,25 @@ def setup(args: argparse.Namespace) -> int:
             print(f"{i:3}. {n['title']}")
         answer = input("Which project is this repository part of? Number: ").strip()
         if not answer.isdigit() or not 1 <= int(answer) <= len(nodes):
-            print("Nothing was changed.", file=sys.stderr)
+            print("No project was chosen, so this repository was not changed.", file=sys.stderr)
             return 1
         chosen = nodes[int(answer) - 1]
     config = load_config()
-    client = CLIENTS[args.client]
     known = config["projects"].get(str(folder))
-    path = edit_hooks(folder, install=True, client=args.client)
+    paths = {client: edit_hooks(folder, install=True, client=client) for client in clients}
     config["projects"][str(folder)] = {
         "url": url,
         "token": token,
         "node_id": chosen["id"],
         "title": chosen["title"],
-        "clients": sorted({args.client, *(known.get("clients", ["claude"]) if known else [])}),
+        "clients": sorted({*clients, *(known.get("clients", ["claude"]) if known else [])}),
     }
     write_private(CONFIG, json.dumps(config, indent=2))
-    print(f"Decisions from {client['name']} in {folder} now go to \"{chosen['title']}\" for approval.")
-    print(f"Hooks: {path} (personal; no key in it). Key: {CONFIG} (only you can read it).")
-    if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1|\[::1\])(:|/|$)", url):
-        print("Warning: this address is not encrypted, so others on the network could read the key. Use https.")
-    if args.client == "codex":
+    print(f"{folder} belongs to \"{chosen['title']}\".")
+    for client, path in paths.items():
+        print(f"Decisions from {CLIENTS[client]['name']} here now go there for approval. Hooks: {path} (personal; no key in it).")
+    if "codex" in clients:
         print("Codex asks you to trust new hooks: type /hooks in it once and allow these.")
-    print(f"Start a new {client['name']} session here to begin.")
     return 0
 
 

@@ -8,7 +8,7 @@ DecisionContext is a self-hosted **living spec and decision graph** for teams an
 
 - `backend/` — FastAPI async application, SQLAlchemy ORM (`app/models.py`), Pydantic schemas (`app/schemas.py`), Zero-Trust RBAC & token auth (`app/core/auth.py`, `app/core/rbac.py`), WebSocket realtime (`app/core/realtime.py`), routers (`app/routers/`), built-in agent definitions (`app/agents/`), Alembic migrations (`alembic/`), Postgres DDL & RLS (`db/schema.postgres.sql`), and tests (`tests/`).
 - `frontend/` — Next.js + TypeScript UI (`src/lib/types.ts`, `src/lib/api.ts`, `src/components/`).
-- `mcp/` — Zero-dependency stdio MCP bridge (`mcp/decisioncontext_mcp.py`) for local device agents, `mcp/decisioncontext_capture.py`, Claude Code and Codex hooks that send session decisions for approval, `mcp/decisioncontext_scan.py` (decisions in git history) and `mcp/decisioncontext_check.py` (a change against decisions).
+- `mcp/` — Zero-dependency stdio MCP bridge (`mcp/decisioncontext_mcp.py`) for local device agents, `mcp/decisioncontext_connect.py` (connects every coding agent on a computer), `mcp/decisioncontext_capture.py`, Claude Code, Codex and Gemini CLI hooks that send session decisions for approval, `mcp/decisioncontext_scan.py` (decisions in git history) and `mcp/decisioncontext_check.py` (a change against decisions).
 - `benchmark/` — Measures whether coding agents keep to a team's decisions.
 - `scripts/dev.sh` — Local development runner (Frontend on `:3001`, Backend API on `:8001`).
 
@@ -58,15 +58,15 @@ cd frontend && NEXT_DIST_DIR=.next-verify npm run build
 
 ---
 
-## 4. Connecting Local Device Agents (Claude Code, Codex, Cursor, Gemini CLI)
+## 4. Connecting Local Device Agents (Claude Code, Codex, Antigravity, Cursor and others)
 
-Users can register a local agent and generate a scoped `ctx_agt_...` token in **Workspace Settings → Device Agents** (or via `/api/device-agents`). Agents connect to DecisionContext using MCP in either of two modes:
+Users can register a local agent and generate a scoped `ctx_agt_...` token in **Workspace Settings → Device Agents** (or via `/api/device-agents`). `python3 mcp/decisioncontext_connect.py --url http://localhost:8001` finds the coding agents on a computer and connects them all. `docs/agents-mcp.md` has the settings for each. By hand, agents connect using MCP in either of two modes:
 
 ### Option A: Native Streamable HTTP MCP (Recommended)
 - Endpoint: `http://localhost:8001/mcp` (alias: `http://localhost:8001/api/mcp/rpc`, or via the frontend proxy at `http://localhost:3001/api/mcp/rpc`)
 - Header: `Authorization: Bearer ctx_agt_<token>`
 
-Example **Claude Code** / **Cursor** / **Gemini CLI** configuration (`mcpServers`):
+Example **Claude Code** / **Cursor** configuration (`mcpServers`):
 ```json
 {
   "mcpServers": {

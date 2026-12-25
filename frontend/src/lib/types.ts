@@ -416,6 +416,10 @@ export type DeviceAgentClientType =
   | "codex"
   | "cursor"
   | "gemini_cli"
+  | "antigravity"
+  | "copilot"
+  | "opencode"
+  | "cline"
   | "custom";
 
 export interface DeviceAgentKey {

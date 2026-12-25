@@ -68,7 +68,7 @@ Search and agent answers only ever use nodes the asker can access. Restricted no
 
 ## Device agents and human-only gates
 
-Local agents (Claude Code, Codex, Cursor, Gemini CLI) act through revocable `ctx_agt_...` keys. A key's clearance is capped at its owner's clearance. Some actions are reserved for people, and agent keys get `403 Forbidden` for them:
+Local agents (Claude Code, Codex, Antigravity, Cursor and others) act through revocable `ctx_agt_...` keys. A key's clearance is capped at its owner's clearance. Some actions are reserved for people, and agent keys get `403 Forbidden` for them:
 
 - approving high-risk or `approval_required` tasks,
 - workspace admin and settings,

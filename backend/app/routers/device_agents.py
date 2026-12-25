@@ -42,6 +42,10 @@ CLIENT_DISPLAY = {
     "codex": "OpenAI Codex",
     "cursor": "Cursor",
     "gemini_cli": "Gemini CLI",
+    "antigravity": "Antigravity",
+    "copilot": "GitHub Copilot",
+    "opencode": "OpenCode",
+    "cline": "Cline",
     "custom": "Custom Local Agent",
 }
 
@@ -50,6 +54,10 @@ CLIENT_COLOR = {
     "codex": "#10B981",
     "cursor": "#6366F1",
     "gemini_cli": "#2563EB",
+    "antigravity": "#0EA5E9",
+    "copilot": "#7C3AED",
+    "opencode": "#475569",
+    "cline": "#DB2777",
     "custom": "#64748B",
 }
 
@@ -156,6 +164,20 @@ def _build_configs(request: Request, raw_key: str) -> tuple[str, dict[str, str]]
         },
         indent=2,
     )
+    headers = {"Authorization": f"Bearer {raw_key}"}
+    # Each client names these fields differently, and Antigravity refuses Gemini CLI's "httpUrl".
+    antigravity_json = json.dumps({"mcpServers": {"decisioncontext": {"serverUrl": mcp_url, "headers": headers}}}, indent=2)
+    copilot_json = json.dumps(
+        {"mcpServers": {"decisioncontext": {"type": "http", "url": mcp_url, "headers": headers, "tools": ["*"]}}}, indent=2
+    )
+    opencode_json = json.dumps(
+        {"mcp": {"servers": {"decisioncontext": {"type": "remote", "url": mcp_url, "oauth": False, "headers": headers}}}},
+        indent=2,
+    )
+    cline_json = json.dumps(
+        {"mcpServers": {"decisioncontext": {"type": "streamableHttp", "url": mcp_url, "headers": headers}}}, indent=2
+    )
+    connect_cmd = f"python3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url {base_url}"
     codex_toml = (
         "[mcp_servers.decisioncontext]\n"
         f'url = "{mcp_url}"\n'
@@ -177,6 +199,11 @@ def _build_configs(request: Request, raw_key: str) -> tuple[str, dict[str, str]]
         "codex_toml": codex_toml,
         "cursor_json": cursor_json,
         "gemini_json": gemini_json,
+        "antigravity_json": antigravity_json,
+        "copilot_json": copilot_json,
+        "opencode_json": opencode_json,
+        "cline_json": cline_json,
+        "connect_cmd": connect_cmd,
         "stdio_cmd": stdio_cmd,
     }
 

@@ -810,7 +810,7 @@ export function AppShell() {
                           setSettingsInitialTab("team");
                           setSettingsOpen(true);
                         }],
-                        ["Connect your coding agent", "Claude Code, Cursor, Codex or Gemini CLI", () => {
+                        ["Connect your coding agent", "Claude Code, Codex, Antigravity, Cursor and others", () => {
                           setSettingsInitialTab("devices");
                           setSettingsOpen(true);
                         }],

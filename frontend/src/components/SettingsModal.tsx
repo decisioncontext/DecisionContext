@@ -80,7 +80,11 @@ const DEVICE_CLIENT_OPTIONS: {
   { id: "claude_code", label: "Claude Code", hint: "Anthropic CLI / Desktop MCP" },
   { id: "codex", label: "OpenAI Codex", hint: "Codex CLI (~/.codex/config.toml)" },
   { id: "cursor", label: "Cursor", hint: "IDE (.cursor/mcp.json)" },
+  { id: "antigravity", label: "Antigravity", hint: "CLI and IDE (~/.gemini/config/mcp_config.json)" },
   { id: "gemini_cli", label: "Gemini CLI", hint: "CLI (~/.gemini/settings.json)" },
+  { id: "copilot", label: "GitHub Copilot", hint: "CLI and VS Code (~/.copilot/mcp-config.json)" },
+  { id: "opencode", label: "OpenCode", hint: "CLI (opencode.jsonc)" },
+  { id: "cline", label: "Cline", hint: "CLI and VS Code (cline_mcp_settings.json)" },
   { id: "custom", label: "Custom / Stdio", hint: "mcp/decisioncontext_mcp.py or HTTP RPC" },
 ];
 
@@ -91,6 +95,11 @@ const AGENT_SCOPE_OPTIONS = [
 ];
 
 type SnippetTabKey =
+  | "connect"
+  | "antigravity"
+  | "copilot"
+  | "opencode"
+  | "cline"
   | "claude_cli"
   | "claude_json"
   | "codex"
@@ -220,7 +229,7 @@ export function SettingsModal({
   ]);
   const [provisionedAgent, setProvisionedAgent] =
     useState<DeviceAgentProvisioned | null>(null);
-  const [snippetTab, setSnippetTab] = useState<SnippetTabKey>("claude_cli");
+  const [snippetTab, setSnippetTab] = useState<SnippetTabKey>("connect");
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [submittingAgent, setSubmittingAgent] = useState(false);
   const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
@@ -300,11 +309,7 @@ export function SettingsModal({
   const defaultSnippetForClient = (
     clientType: DeviceAgentClientType | string
   ): SnippetTabKey => {
-    if (clientType === "codex") return "codex";
-    if (clientType === "cursor") return "cursor";
-    if (clientType === "gemini_cli") return "gemini";
-    if (clientType === "custom") return "stdio";
-    return "claude_cli";
+    return clientType === "custom" ? "stdio" : "connect";
   };
 
   const handleCopySnippet = async (field: string, value: string) => {
@@ -329,27 +334,25 @@ export function SettingsModal({
         ? window.location.origin
         : "http://localhost:3001";
     const mcpEndpoint = `${origin}/api/mcp/rpc`;
-    const jsonSnippet = JSON.stringify(
-      {
-        mcpServers: {
-          "decisioncontext": {
-            type: "http",
-            url: mcpEndpoint,
-            headers: {
-              Authorization: `Bearer ${prov.api_key}`,
-            },
-          },
-        },
-      },
-      null,
-      2
-    );
+    const headers = { Authorization: `Bearer ${prov.api_key}` };
+    const servers = (entry: object) =>
+      JSON.stringify({ mcpServers: { decisioncontext: entry } }, null, 2);
+    const jsonSnippet = servers({ type: "http", url: mcpEndpoint, headers });
     return {
+      connect: `# Finds the coding agents on your computer and connects them. Run it in your repository\n# and paste the key above when it asks.\npython3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url ${mcpEndpoint}`,
+      antigravity: servers({ serverUrl: mcpEndpoint, headers }),
+      copilot: servers({ type: "http", url: mcpEndpoint, headers, tools: ["*"] }),
+      opencode: JSON.stringify(
+        { mcp: { servers: { decisioncontext: { type: "remote", url: mcpEndpoint, oauth: false, headers } } } },
+        null,
+        2
+      ),
+      cline: servers({ type: "streamableHttp", url: mcpEndpoint, headers }),
       claude_cli: `claude mcp add --transport http decisioncontext ${mcpEndpoint} --header "Authorization: Bearer ${prov.api_key}"`,
       claude_json: jsonSnippet,
       codex: `[mcp_servers.decisioncontext]\nurl = "${mcpEndpoint}"\nbearer_token_env_var = "DECISIONCONTEXT_AGENT_TOKEN"\n# export DECISIONCONTEXT_AGENT_TOKEN="${prov.api_key}"`,
       cursor: jsonSnippet,
-      gemini: jsonSnippet,
+      gemini: servers({ httpUrl: mcpEndpoint, headers }),
       capture: `# Run in your repository. It asks for the key and the project.\n# For Gemini CLI or Codex, add: --client gemini  or  --client codex\npython3 /path/to/decisioncontext/mcp/decisioncontext_capture.py setup --url ${origin}/api/mcp/rpc`,
       stdio: `DECISIONCONTEXT_URL=${mcpEndpoint} DECISIONCONTEXT_AGENT_TOKEN=${prov.api_key} python3 mcp/decisioncontext_mcp.py`,
     };
@@ -1212,7 +1215,7 @@ export function SettingsModal({
           </div>
         )}
 
-        {/* Local Device Agents Tab (Claude Code, Codex, Cursor, Gemini CLI) */}
+        {/* Local Device Agents Tab */}
         {tab === "devices" && (
           <div className="space-y-4 text-xs">
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3.5 py-2.5 text-emerald-800 dark:text-emerald-200">
@@ -1221,7 +1224,7 @@ export function SettingsModal({
                 Your coding agents
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-emerald-700/90 dark:text-emerald-300/90">
-                Connect Claude Code, OpenAI Codex, Cursor, or Gemini CLI running on your machine via MCP.
+                Connect Claude Code, Codex, Antigravity, Cursor, Gemini CLI, Copilot, OpenCode or Cline on your computer.
                 Keys are capped at your clearance (L{currentActor.clearance_level}) and cannot approve human gates,
                 invite users, edit node ACLs, or delete WorkNodes.
               </p>
@@ -1354,11 +1357,16 @@ export function SettingsModal({
             {provisionedAgent && (() => {
               const snippets = buildLocalSnippets(provisionedAgent);
               const snippetLabels: [SnippetTabKey, string][] = [
+                ["connect", "All at once"],
                 ["claude_cli", "Claude Code CLI"],
                 ["claude_json", "Claude .mcp.json"],
                 ["codex", "Codex TOML"],
+                ["antigravity", "Antigravity"],
                 ["cursor", "Cursor"],
                 ["gemini", "Gemini CLI"],
+                ["copilot", "Copilot"],
+                ["opencode", "OpenCode"],
+                ["cline", "Cline"],
                 ["stdio", "Stdio Bridge"],
                 ["capture", "Keep decisions"],
               ];
@@ -1457,7 +1465,7 @@ export function SettingsModal({
               </div>
               {deviceAgents.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-zinc-200 dark:border-white/[0.1] p-4 text-center text-zinc-500">
-                  No local device agents registered yet. Generate a token above to connect Claude Code, Codex, Cursor, or Gemini CLI.
+                  No local device agents registered yet. Generate a token above to connect your first one.
                 </div>
               ) : (
                 deviceAgents.map((agent) => {
