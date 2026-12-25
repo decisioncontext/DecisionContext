@@ -617,7 +617,9 @@ class BridgeWebhookIn(BaseModel):
 
 class DeviceAgentCreateIn(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
-    client_type: Literal["claude_code", "codex", "cursor", "gemini_cli", "custom"] = "claude_code"
+    client_type: Literal[
+        "claude_code", "codex", "antigravity", "cursor", "gemini_cli", "copilot", "opencode", "cline", "custom"
+    ] = "claude_code"
     device_label: str = Field(default="", max_length=120)
     clearance_level: int = Field(default=2, ge=1, le=4)
     scopes: list[str] = Field(default_factory=lambda: ["read", "write", "propose"])

@@ -1,6 +1,6 @@
 # Connecting AI agents (MCP)
 
-Your local coding agent (Claude Code, Codex, Cursor, Gemini CLI or any MCP client) can read the work graph and propose changes through the [Model Context Protocol](https://modelcontextprotocol.io). It sees only what its key allows, and anything that changes a spec goes to a person for approval.
+Your local coding agent (Claude Code, Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Cline or any MCP client) can read the work graph and propose changes through the [Model Context Protocol](https://modelcontextprotocol.io). It sees only what its key allows, and anything that changes a spec goes to a person for approval.
 
 ## 1. Create an agent key
 
@@ -24,11 +24,45 @@ curl -X POST http://localhost:8001/api/device-agents \
 
 You can rotate (`POST /api/device-agents/{id}/rotate`) or revoke (`DELETE /api/device-agents/{id}`) a key at any time.
 
-## 2. Configure your client
+## 2. Connect your agents
 
-### Claude Code, Cursor, Gemini CLI (HTTP MCP, recommended)
+### All at once (recommended)
 
-Add to your MCP config (for Claude Code, `.mcp.json` in your project or `~/.claude.json`):
+In the repository you work in, run:
+
+```bash
+python3 /path/to/decisioncontext/mcp/decisioncontext_connect.py --url http://localhost:8001
+```
+
+It asks for the key, then:
+
+1. finds Claude Code, Codex, Antigravity, Gemini CLI, Cursor, GitHub Copilot, OpenCode and Cline on your computer,
+2. adds DecisionContext to each one's own settings and leaves everything else in them as it is,
+3. tests the connection,
+4. asks which project the repository belongs to, and sets up [automatic decisions](#5-keep-decisions-from-coding-sessions) for Claude Code, Codex and Gemini CLI.
+
+Restart open sessions afterwards. Run it again in each repository you want to connect.
+
+- **Only some agents:** `--tools antigravity,cursor`. **No project:** `--no-project`.
+- **Check it:** `--status`. **Undo it:** `--remove`.
+- **Where the key is:** in `~/.config/decisioncontext/`, readable only by you, not in the agents' settings. They all use the same key, so they appear in DecisionContext under one name. For separate names, create a key for each and connect them by hand.
+- **Keep the DecisionContext folder where it is.** The agents start `mcp/decisioncontext_mcp.py` from it. If you move it, run the command again.
+- **Windows and WSL:** an agent installed on Windows has its settings there. Run the command in Windows for those.
+
+### By hand
+
+The app shows these with your key filled in. Each one stores the key in that agent's settings, so keep project files with a key in them out of Git.
+
+| Agent | File | Entry under `mcpServers` |
+| --- | --- | --- |
+| Claude Code | `.mcp.json` or `~/.claude.json` | `"type": "http"`, `"url"`, `"headers"` |
+| Antigravity | `~/.gemini/config/mcp_config.json` | `"serverUrl"`, `"headers"` |
+| Gemini CLI | `~/.gemini/settings.json` | `"httpUrl"`, `"headers"` |
+| Cursor | `~/.cursor/mcp.json` | `"url"`, `"headers"` |
+| GitHub Copilot | `~/.copilot/mcp-config.json` | `"type": "http"`, `"url"`, `"headers"`, `"tools": ["*"]` |
+| Cline | `~/.cline/data/settings/cline_mcp_settings.json` | `"type": "streamableHttp"`, `"url"`, `"headers"` |
+
+For example, Claude Code:
 
 ```json
 {
@@ -42,16 +76,7 @@ Add to your MCP config (for Claude Code, `.mcp.json` in your project or `~/.clau
 }
 ```
 
-Or from the command line:
-
-```bash
-claude mcp add --transport http decisioncontext http://localhost:8001/mcp \
-  --header "Authorization: Bearer ctx_agt_YOUR_TOKEN"
-```
-
-### OpenAI Codex
-
-In `~/.codex/config.toml`:
+Codex, in `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.decisioncontext]
@@ -59,9 +84,31 @@ url = "http://localhost:8001/mcp"
 bearer_token_env_var = "DECISIONCONTEXT_AGENT_TOKEN"
 ```
 
-### Any stdio-only client
+OpenCode, in `opencode.jsonc`:
 
-Use the bundled bridge. It has no dependencies beyond Python 3:
+```json
+{
+  "mcp": {
+    "servers": {
+      "decisioncontext": {
+        "type": "remote",
+        "url": "http://localhost:8001/mcp",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer ctx_agt_YOUR_TOKEN" }
+      }
+    }
+  }
+}
+```
+
+### Any other client
+
+Frameworks such as LangChain and CrewAI, and any other MCP client, need two things:
+
+- **Address:** `http://localhost:8001/mcp`, transport *Streamable HTTP*
+- **Header:** `Authorization: Bearer ctx_agt_YOUR_TOKEN`
+
+For a client that can only start a local program, use the bundled bridge. It has no dependencies beyond Python 3:
 
 ```bash
 DECISIONCONTEXT_URL=http://localhost:8001 \
@@ -69,7 +116,7 @@ DECISIONCONTEXT_AGENT_TOKEN=ctx_agt_YOUR_TOKEN \
 python3 mcp/decisioncontext_mcp.py
 ```
 
-Add `--check` to test the connection and key before wiring it into a client.
+Add `--check` to test the connection and key first. Without the variables, it uses what `decisioncontext_connect.py` saved.
 
 ## 3. Tools
 
@@ -99,7 +146,7 @@ This is the loop DecisionContext is built for: the agent reads live context befo
 
 ## 5. Keep decisions from coding sessions
 
-With Claude Code, Gemini CLI and Codex, decisions can reach the project without anyone writing them up. In the repository you work in, run:
+With Claude Code, Gemini CLI and Codex, decisions can reach the project without anyone writing them up. The command in [section 2](#2-connect-your-agents) sets this up. To set up only this, without the MCP tools, run this in your repository:
 
 ```bash
 python3 /path/to/decisioncontext/mcp/decisioncontext_capture.py setup --url http://localhost:8001
@@ -123,7 +170,7 @@ When a decision changes, say so in your own words. The agent writes it as "8 tim
 - **Where the key is:** `~/.config/decisioncontext/capture.json`, readable only by you. The hooks don't contain it. For Claude Code they go into the repository's `.claude/settings.local.json`, which is personal, so keep it out of Git. For Gemini CLI and Codex they go into your own `~/.gemini/settings.json` or `~/.codex/hooks.json` and do nothing in folders you haven't connected.
 - **Offline:** decisions wait on your computer for up to 14 days and are sent after a later reply. `status` shows what is waiting, and `remove` stops the capture.
 - **Limits:** the agent decides what counts as a decision, so it can miss one.
-- **Other clients:** over MCP, DecisionContext asks every agent to read the project first and to call `record_decisions`. Name the project in the file your agent reads (`AGENTS.md`, `GEMINI.md`): "This repository belongs to the DecisionContext project `<project ID>`."
+- **Other clients:** over MCP, DecisionContext asks every agent to read the project first and to call `record_decisions`. Agents that start the bridge inside a connected repository are told which project it is. For the others, name it in the file your agent reads (`AGENTS.md`, `GEMINI.md`): "This repository belongs to the DecisionContext project `<project ID>`."
 
 ## 6. Check changes against decisions
 

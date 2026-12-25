@@ -151,7 +151,7 @@ export function TopBar({
           variant="secondary"
           className="hidden sm:inline-flex"
           onClick={onOpenConnectAgent}
-          title="Connect Claude Code, Cursor, Codex, or Gemini CLI via MCP"
+          title="Connect Claude Code, Codex, Antigravity, Cursor or another coding agent"
         >
           <Bot className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           <span className="hidden xl:inline">Connect AI agent</span>

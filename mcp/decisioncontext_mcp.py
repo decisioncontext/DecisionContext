@@ -10,15 +10,44 @@ Usage:
     python3 mcp/decisioncontext_mcp.py
 
   python3 mcp/decisioncontext_mcp.py --check
+
+Without those variables it uses the address and key that decisioncontext_connect.py saved.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+from pathlib import Path
 import sys
 import urllib.error
 import urllib.request
+
+
+HOME = Path(os.environ.get("DECISIONCONTEXT_HOME") or Path.home() / ".config" / "decisioncontext")
+
+
+def _read(name: str) -> dict:
+    try:
+        data = json.loads((HOME / name).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _name_project(response: dict) -> None:
+    """Tell the agent which project this folder belongs to, if it was connected to one."""
+    projects = _read("capture.json").get("projects")
+    result = response.get("result")
+    if not isinstance(projects, dict) or not isinstance(result, dict):
+        return
+    here = Path.cwd()
+    project = next((projects[str(f)] for f in (here, *here.parents) if str(f) in projects), None)
+    if project:
+        result["instructions"] = (
+            f"{result.get('instructions') or ''}\nThis repository belongs to the DecisionContext project "
+            f"\"{project.get('title')}\" ({project.get('node_id')})."
+        ).strip()
 
 
 def _post_jsonrpc(mcp_url: str, token: str, payload: dict) -> tuple[int, dict | None]:
@@ -117,6 +146,8 @@ def _serve_stdio(mcp_url: str, token: str) -> int:
             status_code, resp_obj = _post_jsonrpc(mcp_url, token, msg)
             if status_code in (202, 204) or resp_obj is None:
                 continue
+            if isinstance(msg, dict) and msg.get("method") == "initialize" and isinstance(resp_obj, dict):
+                _name_project(resp_obj)
             sys.stdout.write(json.dumps(resp_obj) + "\n")
             sys.stdout.flush()
         except urllib.error.HTTPError as exc:
@@ -142,10 +173,13 @@ def _serve_stdio(mcp_url: str, token: str) -> int:
 
 
 def main() -> int:
+    # A key from the environment goes with the address from there, never with the saved one, and the other way round.
+    from_env = bool(os.environ.get("DECISIONCONTEXT_AGENT_TOKEN"))
+    saved = {} if from_env or os.environ.get("DECISIONCONTEXT_URL") else _read("connection.json")
     parser = argparse.ArgumentParser(description="DecisionContext Stdio MCP Bridge")
     parser.add_argument(
         "--url",
-        default=os.environ.get("DECISIONCONTEXT_URL", "http://localhost:8001"),
+        default=os.environ.get("DECISIONCONTEXT_URL") or saved.get("url") or "http://localhost:8001",
         help="DecisionContext backend base URL (default: DECISIONCONTEXT_URL or http://localhost:8001)",
     )
     parser.add_argument(
@@ -157,8 +191,10 @@ def main() -> int:
     args = parser.parse_args()
 
     token = args.token.strip()
+    if not token and args.url == saved.get("url"):
+        token = str(saved.get("token") or "")
     if not token:
-        print("Missing DECISIONCONTEXT_AGENT_TOKEN (or --token ctx_agt_...)", file=sys.stderr)
+        print("No agent key. Run decisioncontext_connect.py, or set DECISIONCONTEXT_AGENT_TOKEN", file=sys.stderr)
         return 2
 
     base = args.url.rstrip("/")
