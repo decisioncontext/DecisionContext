@@ -30,7 +30,7 @@ You can start with one developer and one repository. Chat, tasks, meetings, call
 You need Docker, but no AI key and no database setup. Get the code and start it:
 
 ```bash
-git clone https://github.com/vantage-security/DecisionContext.git && cd DecisionContext
+git clone https://github.com/decisioncontext/DecisionContext.git && cd DecisionContext
 docker compose -f docker-compose.dev.yml up --build
 ```
 

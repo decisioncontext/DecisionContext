@@ -4,7 +4,7 @@
   "version": "0.4.0",
   "description": "Desktop app for DecisionContext, the self-hosted living spec and decision graph for teams and their AI coding agents",
   "main": "dist-electron/main.js",
-  "homepage": "https://github.com/vantage-security/DecisionContext",
+  "homepage": "https://github.com/decisioncontext/DecisionContext",
   "author": "DecisionContext <support@decisioncontext.local>",
   "license": "MIT",
   "private": true,

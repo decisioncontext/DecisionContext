@@ -15,7 +15,7 @@ Open `http://localhost:3001`. This runs the sample workspace on SQLite with no A
 You need Python 3.12 and Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/vantage-security/DecisionContext.git && cd DecisionContext
+git clone https://github.com/decisioncontext/DecisionContext.git && cd DecisionContext
 
 python3.12 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements-dev.txt
