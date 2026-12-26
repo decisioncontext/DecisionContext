@@ -6,6 +6,7 @@ Thanks for helping. This guide covers setup, the checks your change must pass, a
 
 - Python 3.12
 - Node.js 22 or newer
+- macOS, Linux or Windows with WSL
 - Docker (optional: Postgres, Redis and LiveKit through `docker compose`)
 
 ## Setup

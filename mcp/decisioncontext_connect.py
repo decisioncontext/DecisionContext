@@ -23,6 +23,7 @@ import shutil
 import subprocess  # nosec B404 - runs only the agents' own "mcp add" and our bridge
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import decisioncontext_capture as capture
@@ -236,20 +237,61 @@ def refused(url: str, key: str) -> str | None:
     return None
 
 
-def get_key(url: str) -> str:
-    """The app shows a key only once, so the saved one is used again for the next repository."""
+def app_request(url: str, path: str, body: dict | None = None):
+    """Call the app itself, without a key."""
+    data = json.dumps(body).encode() if body is not None else None
+    base = re.sub(r"(/api)?/mcp(/rpc)?$", "", url)
+    request = urllib.request.Request(base + path, data=data, headers={"Content-Type": "application/json"})
+    with capture.OPENER.open(request, timeout=15) as response:
+        return json.loads(response.read().decode())
+
+
+def sample_is_open(url: str) -> bool:
+    """The sample workspace on this computer lets anyone in as its admin, so there is no key to ask for."""
+    if urllib.parse.urlsplit(url).hostname not in ("localhost", "127.0.0.1", "::1"):
+        return False
+    try:
+        return app_request(url, "/api/auth/config").get("sample_workspace_enabled") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def sample_project(url: str, token: str, folder: Path) -> str:
+    """The project this repository already has in the sample workspace, or a new one with its name."""
+    nodes = capture.call_tool(url, token, "list_accessible_nodes", {"limit": 100}, 15).get("nodes", [])
+    known = capture.load_config()["projects"].get(str(folder), {}).get("node_id")
+    for node in nodes:
+        if node["id"] == known:
+            return known
+    for node in nodes:
+        if node["title"].lower() == folder.name.lower():
+            return node["id"]
+    return app_request(url, "/api/nodes", {"title": folder.name})["id"]
+
+
+def get_key(url: str, ask: bool = False) -> tuple[str, bool]:
+    """The key, and whether it is one we made for the sample workspace.
+
+    The app shows a key only once, so the saved one is used again for the next repository.
+    """
     key = os.environ.get("DECISIONCONTEXT_AGENT_TOKEN", "").strip()
     if key:
-        return key
+        return key, False
     saved = saved_connection()
-    if saved.get("url") == url and saved.get("token") and refused(url, saved["token"]) is None:
-        print("Using the key saved on this computer. For another one, run this with --remove first.")
-        return saved["token"]
+    if not ask and saved.get("url") == url and saved.get("token") and refused(url, saved["token"]) is None:
+        print("Using the key saved on this computer. For another one, add --key.")
+        return saved["token"], saved.get("sample") is True and sample_is_open(url)
+    if not ask and sample_is_open(url):
+        made = app_request(url, "/api/device-agents", {
+            "name": "Coding agents", "client_type": "custom", "clearance_level": 2, "scopes": ["read", "write", "propose"],
+        })
+        print("Using the sample workspace. For your own workspace, add --key.")
+        return made["api_key"], True
     print("You need an agent key: in DecisionContext, click Connect AI agent, then Generate Agent Token.")
     try:
-        return getpass.getpass("Paste the key (ctx_agt_..., it is not shown): ").strip()
+        return getpass.getpass("Paste the key (ctx_agt_..., it is not shown): ").strip(), False
     except EOFError:
-        return ""
+        return "", False
 
 
 def set_up(args: argparse.Namespace) -> int:
@@ -266,7 +308,11 @@ def set_up(args: argparse.Namespace) -> int:
         print(f"Nothing answers at {url}. Start DecisionContext first, or name its address with --url. "
               "Nothing was changed.", file=sys.stderr)
         return 1
-    token = get_key(url)
+    try:
+        token, sample = get_key(url, args.key)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"The sample workspace did not give out a key ({exc}). Create one in the app and add --key.", file=sys.stderr)
+        return 1
     if not token:
         print("No key was given. Nothing was changed. Without a terminal, set DECISIONCONTEXT_AGENT_TOKEN.", file=sys.stderr)
         return 1
@@ -274,7 +320,7 @@ def set_up(args: argparse.Namespace) -> int:
     if why:
         print(f"{why}. Nothing was changed.", file=sys.stderr)
         return 1
-    capture.write_private(CONNECTION, json.dumps({"url": url, "token": token}, indent=2))
+    capture.write_private(CONNECTION, json.dumps({"url": url, "token": token, "sample": sample}, indent=2))
     connected = []
     for name in names:
         try:
@@ -296,11 +342,20 @@ def set_up(args: argparse.Namespace) -> int:
     top = None if args.no_project else work_folder(args)
     hooks = [TOOLS[n]["capture"] for n in connected if TOOLS[n].get("capture")]
     if top:
-        status = capture.connect_folder(top, url, token, args.project, hooks)
+        project = args.project
+        if sample and not project:
+            try:
+                project = sample_project(url, token, top)
+            except (OSError, ValueError, KeyError, capture.ToolError) as exc:
+                print(f"No project could be created for {top.name}: {exc}", file=sys.stderr)
+                return 1
+        status = capture.connect_folder(top, url, token, project, hooks)
         if status:
             return status
     elif not args.no_project:
         print("No repository was connected to a project. To do that, run this again with --folder and its path.")
+    if sample:
+        print('Decisions wait for your approval at http://localhost:3001: open the sample workspace, then "Needs you".')
     print(f"The key is in {capture.HOME}, which only you can read. Restart open sessions to begin.")
     return 0
 
@@ -339,6 +394,7 @@ def main() -> int:
     parser.add_argument("--tools", help=f"only these, separated by commas: {', '.join(TOOLS)}")
     parser.add_argument("--folder", help="the repository to connect to a project (default: the one you are in)")
     parser.add_argument("--project", help="project ID; asked for if left out")
+    parser.add_argument("--key", action="store_true", help="ask for a key, also when the sample workspace needs none")
     parser.add_argument("--no-project", action="store_true", help="don't connect this repository to a project")
     parser.add_argument("--status", action="store_true", help="show and test what is set up")
     parser.add_argument("--remove", action="store_true", help="take DecisionContext out of the agents' settings")

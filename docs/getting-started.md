@@ -2,39 +2,41 @@
 
 This gets DecisionContext running locally with a sample workspace, so you can click around before connecting anything.
 
-## Fastest: Docker (no setup)
+The [README](../README.md#get-started) has a prompt that lets your AI agent do all of this.
+
+## 1. Start it
+
+You need Python 3.12 and Node.js 22, or newer. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install).
 
 ```bash
-docker compose -f docker-compose.dev.yml up --build
+git clone https://github.com/decisioncontext/DecisionContext.git ~/DecisionContext
+~/DecisionContext/start.sh
 ```
 
-The first start builds everything and can take several minutes. Then open `http://localhost:3001`. This runs the sample workspace on SQLite with no API keys. It's for trying DecisionContext on your own machine only; don't expose it to a network. Then skip to [step 3](#3-take-the-tour).
+If something is missing, it says what and how to get it. The first run installs the dependencies inside that folder and writes `backend/.env` with random development secrets, `APP_ENV=development` and the sample workspace turned on. It then runs the database migrations and starts the web app on port 3001 and the API on port 8001. Your data is in `backend/decisioncontext.db`.
 
-## 1. Install (local development)
+| Command | What it does |
+| --- | --- |
+| `./start.sh` | Runs until you press Ctrl+C |
+| `./start.sh --background` | Returns once it is ready |
+| `./start.sh --status` | Says whether it runs in the background |
+| `./start.sh --stop` | Stops it |
 
-You need Python 3.12 and Node.js 22 or newer.
+**With Docker instead:** `docker compose -f docker-compose.dev.yml up --build`. It has its own data, separate from `start.sh`.
+
+Either way, this is for your own computer only: the sample workspace has no login, so don't expose it to a network.
+
+Open `http://localhost:3001` and click **Open the sample workspace**.
+
+## 2. Connect your coding agent
+
+In the repository you work on:
 
 ```bash
-git clone https://github.com/decisioncontext/DecisionContext.git && cd DecisionContext
-
-python3.12 -m venv backend/.venv
-backend/.venv/bin/pip install -r backend/requirements-dev.txt
-
-(cd frontend && npm ci)
+python3 ~/DecisionContext/mcp/decisioncontext_connect.py
 ```
 
-## 2. Run
-
-```bash
-./scripts/dev.sh
-```
-
-The first run writes `backend/.env` with random development secrets, `APP_ENV=development` and the sample workspace turned on. It then runs the database migrations and starts:
-
-- the backend API on `http://127.0.0.1:8001`
-- the web app on `http://127.0.0.1:3001`
-
-Open `http://127.0.0.1:3001` and click **Open the sample workspace**.
+[Connecting AI agents](agents-mcp.md) says what this changes and how to choose one agent.
 
 ## 3. Take the tour
 
@@ -84,19 +86,26 @@ OPENROUTER_API_KEY=sk-or-...
 
 ## 5. Use real accounts instead of the demo
 
-Set `ENABLE_SAMPLE_WORKSPACE=false` in `backend/.env` and restart. The app then shows sign-up and login, and each new account gets its own workspace from a template (`blank`, `product_launch`, `engineering_rfc` or `incident_response`).
+1. Open `http://localhost:3001` signed out and create an account. It gets its own workspace.
+2. Create a project, then click **Connect AI agent** in the top bar and create a key.
+3. In your repository, run `python3 ~/DecisionContext/mcp/decisioncontext_connect.py --key` and paste the key.
+
+To switch the sample workspace off, set `ENABLE_SAMPLE_WORKSPACE=false` in `backend/.env` and restart. Do this before anyone else can reach the server, because the sample has no login. New workspaces start from a template (`blank`, `product_launch`, `engineering_rfc` or `incident_response`).
 
 ## Next steps
 
-- Connect your coding agent: click **Connect AI agent** in the top bar, or see [Connecting AI agents (MCP)](agents-mcp.md)
 - Learn the model: [Core concepts](concepts.md)
-- Run the tests: `cd backend && .venv/bin/pytest -q tests/`
+- Change the code and run the tests: [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| `Invalid AUTH_SECRET_KEY` on start | Delete `backend/.env` and re-run `./scripts/dev.sh` to regenerate it, or set a random value of 32+ characters. |
+| `Missing: ...` on start | Install what it names, then run it again. On Ubuntu or Debian, Python's venv module is separate: `sudo apt install python3-venv`. |
+| It did not start in the background | The reason is at the end of `.decisioncontext/server.log`. |
+| The agent does not know DecisionContext | Start a new session: agents read their settings only at the start. In Claude Code, `/mcp` shows the connection. |
+| `DecisionContext is not running` when connecting | Start it first. For a server elsewhere, add `--url https://your-server`. |
+| `Invalid AUTH_SECRET_KEY` on start | Delete `backend/.env` and run `./start.sh` again to regenerate it, or set a random value of 32+ characters. |
 | `ENABLE_SAMPLE_WORKSPACE=true with APP_ENV=production` | The demo workspace is unauthenticated, so it is refused in production. Use `APP_ENV=development` locally. |
 | Camera or microphone blocked from another device | Browsers only allow media on `https://` or `localhost`. On Windows with WSL2, `./scripts/lan-share.sh` shares the dev app on your Wi-Fi over HTTPS. Elsewhere, put an HTTPS proxy in front, as in [Deploying](deployment.md#3-put-https-in-front). |
 | Port 3001 or 8001 already in use | Stop the other process, or run the backend and frontend by hand on other ports (see [CONTRIBUTING.md](../CONTRIBUTING.md)). |

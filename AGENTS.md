@@ -10,6 +10,7 @@ DecisionContext is a self-hosted **living spec and decision graph** for teams an
 - `frontend/` — Next.js + TypeScript UI (`src/lib/types.ts`, `src/lib/api.ts`, `src/components/`).
 - `mcp/` — Zero-dependency stdio MCP bridge (`mcp/decisioncontext_mcp.py`) for local device agents, `mcp/decisioncontext_connect.py` (connects every coding agent on a computer), `mcp/decisioncontext_capture.py`, Claude Code, Codex and Gemini CLI hooks that send session decisions for approval, `mcp/decisioncontext_scan.py` (decisions in git history) and `mcp/decisioncontext_check.py` (a change against decisions).
 - `benchmark/` — Measures whether coding agents keep to a team's decisions.
+- `start.sh` — One command for new users: runs `scripts/dev.sh`, also in the background (`--background`, `--status`, `--stop`).
 - `scripts/dev.sh` — Local development runner (Frontend on `:3001`, Backend API on `:8001`).
 
 ---

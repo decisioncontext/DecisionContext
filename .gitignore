@@ -27,6 +27,9 @@ frontend/tsconfig.tsbuildinfo
 npm-debug.log*
 .DS_Store
 
+# ./start.sh --background: process number and log
+.decisioncontext/
+
 # Local HTTPS proxy state (generated Caddyfile, CA cert)
 .lan-https/
 
