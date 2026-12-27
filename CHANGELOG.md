@@ -4,9 +4,17 @@
 
 ### Added
 
+- `./start.sh` starts everything with one command, without Docker. It says what is missing and when it is ready, and can run in the background.
+- With the sample workspace on your computer, `mcp/decisioncontext_connect.py` needs no key and creates a project named after your repository.
+- The README is shorter and has a prompt that lets your AI agent do the whole setup.
 - `mcp/decisioncontext_connect.py` connects every coding agent on your computer with one command and tests the connection. The key stays in one private file, not in the agents' settings. See [Connecting AI agents](docs/agents-mcp.md#2-connect-your-agents).
 - Settings for Antigravity, which replaced Gemini CLI for individual users, and for GitHub Copilot, OpenCode and Cline.
 - The stdio bridge tells an agent which project the repository belongs to.
+
+### Fixed
+
+- `scripts/dev.sh` works with the bash that comes with macOS.
+- `scripts/dev.sh` installs changed dependencies after an update.
 
 ### Changed
 

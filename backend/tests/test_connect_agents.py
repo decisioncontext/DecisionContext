@@ -204,3 +204,24 @@ def test_the_next_repository_needs_no_key(server: str, computer: Computer):  # n
     assert "Using the key saved" in again.stdout and 'belongs to "Shop"' in again.stdout
     other = computer.connect("--url", "http://127.0.0.1:9", "--tools", "cursor")
     assert "Start DecisionContext first" in other.stderr
+
+
+def test_the_sample_workspace_needs_no_key_and_no_answers(server: str, computer: Computer, monkeypatch):  # noqa: F811
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "enable_sample_workspace", True)
+    api(server, "POST", "/api/auth/sample-session", body={})
+    for _ in range(2):  # again: the same key and project
+        done = computer.connect("--url", server, "--tools", "cursor")
+        assert done.returncode == 0, done.stdout + done.stderr
+        saved = computer.json(".config", "decisioncontext", "connection.json")
+        assert saved["token"] not in computer.everything() + done.stdout + done.stderr
+    assert "Using the key saved" in done.stdout and 'belongs to "shop"' in done.stdout
+    assert len([n for n in api(server, "GET", "/api/nodes") if n["title"] == "shop"]) == 1
+    assert len(api(server, "GET", "/api/device-agents")) == 1
+    # The key it made is an ordinary agent key: it can't do what only people may.
+    assert api(server, "POST", "/api/device-agents", saved["token"], {"name": "x"}, ok=False) == 403
+
+    # Someone with their own workspace is asked for its key, not put in the sample one.
+    asked = computer.connect("--url", server, "--tools", "cursor", "--key")
+    assert asked.returncode == 1 and "No key was given" in asked.stderr
