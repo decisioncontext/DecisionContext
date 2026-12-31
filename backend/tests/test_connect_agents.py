@@ -83,6 +83,7 @@ def test_one_command_connects_every_agent_and_keeps_the_key_out_of_their_setting
     for name, parts in files.items():
         entry = computer.json(*parts)["mcpServers"]["decisioncontext"]
         assert entry["args"] == [bridge], name
+    assert computer.json(*files["cursor"])["mcpServers"]["decisioncontext"]["type"] == "stdio"
     antigravity = computer.json(*files["antigravity"])
     assert antigravity["mcpServers"]["mine"] == {"command": "mine"} and antigravity["theme"] == "Größe"
     assert stat.S_IMODE(computer.home.joinpath(*files["antigravity"]).stat().st_mode) == 0o644
@@ -110,6 +111,16 @@ def test_one_command_connects_every_agent_and_keeps_the_key_out_of_their_setting
     assert gone.returncode == 0 and "OpenCode: delete decisioncontext" in gone.stdout
     assert computer.json(*files["antigravity"]) == own
     assert not (computer.home / ".config" / "decisioncontext" / "connection.json").exists()
+
+
+def test_opencode_1_refuses_the_option_that_2_needs(server: str, computer: Computer):  # noqa: F811
+    key = key_for(server, found(server, "Paper Boats", "Ana Silva"), 3)["api_key"]
+    exe = computer.bin / "opencode"
+    exe.write_text(FAKE.format(name="opencode") + 'case "$*" in *--global*) exit 1;; esac\n')
+    exe.chmod(0o755)
+    done = computer.connect("--url", server, "--no-project", key=key)
+    assert done.returncode == 0 and "connected      OpenCode" in done.stdout, done.stdout + done.stderr
+    assert "mcp add decisioncontext --" in (computer.home / "opencode.log").read_text().splitlines()[-1]
 
 
 def test_nothing_is_changed_when_something_is_wrong(server: str, computer: Computer):  # noqa: F811
