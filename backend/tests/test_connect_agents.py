@@ -98,6 +98,8 @@ def test_one_command_connects_every_agent_and_keeps_the_key_out_of_their_setting
         assert stat.S_IMODE((computer.home / ".config" / "decisioncontext" / name).stat().st_mode) == 0o600
     assert "Stop" in json.loads((computer.repo / ".claude" / "settings.local.json").read_text())["hooks"]
     assert "Stop" in computer.json(".codex", "hooks.json")["hooks"]
+    assert "sessionStart" in computer.json(".cursor", "hooks.json")["hooks"]
+    assert "PreInvocation" in computer.json(".gemini", "config", "hooks.json")["decisioncontext"]
 
     # What an agent sees when it starts the bridge in this repository, without a key of its own.
     hello = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}

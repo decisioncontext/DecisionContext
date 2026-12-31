@@ -65,6 +65,7 @@ TOOLS: dict[str, dict] = {
         "name": "Antigravity",
         "found": lambda: program("agy", home(".gemini", "bin", "agy")) or home(".gemini", "antigravity-cli").is_dir(),
         "file": lambda: home(".gemini", "config", "mcp_config.json"),
+        "capture": "antigravity",
     },
     "gemini": {
         "name": "Gemini CLI",
@@ -77,6 +78,7 @@ TOOLS: dict[str, dict] = {
         "found": lambda: home(".cursor").is_dir(),
         "file": lambda: home(".cursor", "mcp.json"),
         "entry": {"type": "stdio"},
+        "capture": "cursor",
     },
     "copilot": {
         "name": "GitHub Copilot",

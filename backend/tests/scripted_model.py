@@ -161,6 +161,8 @@ class ScriptedModel:
             return ("submit_and_exit", {"summary": self.answer, "verified": True}) if "submit_and_exit" in offered else None
         name, arguments = self.calls[done]
         full = next((o for o in offered if o.endswith(name)), None)
+        if full is None and "call_mcp_tool" in offered:  # Antigravity has one tool for all MCP servers
+            return "call_mcp_tool", {"ServerName": "decisioncontext", "ToolName": name, "Arguments": arguments}
         return (full, arguments) if full else None
 
     def __enter__(self) -> ScriptedModel:

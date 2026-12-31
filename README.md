@@ -14,7 +14,7 @@ DecisionContext keeps every decision with its reason, and gives it to your AI ag
 2. **You approve it.** AI never changes the project document by itself.
 3. **Every next session knows it**, yours and your teammates'.
 
-Free, open source (MIT) and on your own computer or server. Works with Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode and Cline, and connects to Cursor and Antigravity ([what is tested](docs/agent-test-results.md)).
+Free, open source (MIT) and on your own computer or server. Works with Claude Code, Codex, Gemini CLI, Antigravity, GitHub Copilot, OpenCode and Cline, and connects to Cursor ([what is tested](docs/agent-test-results.md)).
 
 ---
 
@@ -67,9 +67,9 @@ It finds the agents on your computer and creates a project named after your repo
 | **Claude Code** | from the start of each session | by itself | Yes |
 | **Codex** | from the start of each session | by itself, once you allow it with `/hooks` | Yes |
 | **Gemini CLI** | from the start of each session | by itself | Yes |
+| **Antigravity** | from the start of each session | by itself | Yes |
 | **GitHub Copilot CLI, OpenCode, Cline CLI** | when they look them up | when they record them | Yes |
-| **Cursor** | when it looks them up | when it records them | Connection and tools |
-| **Antigravity** | when it looks them up | when it records them | Setup only |
+| **Cursor** | from the start of each session | by itself | Connection and tools, not yet the saving |
 
 These tests check the connection with a scripted model. [Versions and details](docs/agent-test-results.md).
 

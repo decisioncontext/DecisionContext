@@ -63,7 +63,7 @@ class Shop:
         """What reached the model, and what came back to the project. Agents without our hooks have only the tools."""
         said = done.stdout + done.stderr
         assert done.returncode == 0, said
-        ours = [r for r in model.requests if any("record_decisions" in o for o in r["offered"])]
+        ours = [r for r in model.requests if any("record_decisions" in o or o == "call_mcp_tool" for o in r["offered"])]
         assert ours, f"the agent did not offer our tools: {[r['offered'] for r in model.requests]}\n{said}"
         assert "Ship in the EU only" in ours[0 if hooks else -1]["text"], "the project did not reach the model"
         assert len(ours) == len(model.calls) + 1, said
@@ -154,9 +154,11 @@ def test_cursor_reaches_our_tools(server: str, tmp_path: Path):  # noqa: F811
     assert "record_decisions" in tools.stdout, tools.stdout + tools.stderr
 
 
-def test_antigravity_reads_its_settings(server: str, tmp_path: Path):  # noqa: F811
-    """Its command line needs a Google account to answer, so this stops at the settings."""
+def test_antigravity(server: str, tmp_path: Path):  # noqa: F811
     agy = real("agy", Path(os.path.expanduser("~/.gemini/bin/agy")))
     shop = Shop(server, tmp_path, "antigravity", agy)
-    listed = shop.run(agy, "mcp", "list")
-    assert listed.returncode == 0 and "decisioncontext" in listed.stdout, listed.stdout + listed.stderr
+    with shop.model() as model:
+        done = shop.run(agy, "--settings", json.dumps({"modelProvider": "gemini"}), "--dangerously-skip-permissions",
+                        "-p", "We use Stripe for payments. Note that.",
+                        GOOGLE_GEMINI_BASE_URL=model.url, GEMINI_API_KEY="none", BROWSER="/bin/false")
+    shop.check(model, done)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Keep the decisions made in Claude Code sessions. No dependencies beyond Python 3.
+"""Keep the decisions made in coding agent sessions. No dependencies beyond Python 3.
 
-When a session starts, Claude gets the project's current summary and recent decisions, and is asked
+When a session starts, the agent gets the project's current summary and recent decisions, and is asked
 to end a reply with `Decision: ... Reason: ...` when something worth keeping was settled. After each
 reply this script picks up those lines and sends them to DecisionContext, where a person approves them.
 
@@ -38,6 +38,7 @@ MAX_CONTEXT_CHARS = 8000
 MAX_DOCUMENT_CHARS = 6000
 MAX_LINES_PER_PROMPT = 8
 MAX_PER_REPLY = 5
+MAX_CURSOR_CHARS = 9900  # Cursor drops the whole text when it is over 10,000
 KEEP_QUEUED_SECONDS = 14 * 24 * 3600
 
 INSTRUCTIONS = """\
@@ -377,6 +378,88 @@ def on_gemini_prompt(event: dict) -> None:
         print(json.dumps({"hookSpecificOutput": output}))
 
 
+def as_ours(event: dict) -> dict | None:
+    """An event of Cursor or Antigravity in Claude Code's words, or None outside connected folders."""
+    os.environ.pop("CLAUDE_PROJECT_DIR", None)  # Cursor sets it to the first folder, which may not be the connected one
+    folders = event.get("workspace_roots") or event.get("workspacePaths") or []
+    folder = next((f for f in folders if isinstance(f, str) and find_project(f)), None)
+    if folder is None:
+        return None
+    return {
+        "cwd": folder,
+        "session_id": event.get("conversation_id") or event.get("conversationId") or event.get("session_id"),
+        "prompt": event.get("prompt") or event.get("lastUserInput"),
+        "last_assistant_message": event.get("text"),
+    }
+
+
+def said_by(action, event: dict) -> str:
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        action(event)
+    return said.getvalue().strip()
+
+
+def on_cursor(action, event: dict) -> None:
+    ours = as_ours(event)
+    said = said_by(action, ours) if ours else ""
+    print(json.dumps({"additional_context": said[:MAX_CURSOR_CHARS]} if said else {}))
+
+
+def on_antigravity_prompt(event: dict) -> None:
+    """Antigravity asks before every call of the model, and keeps what it is told: speak once for each message."""
+    ours = as_ours(event) if not event.get("invocationNum") else None
+    parts = []
+    if ours:
+        path = session_file(ours)
+        if path is None or not path.exists():
+            parts.append(said_by(on_start, ours))
+        parts.append(said_by(on_prompt, ours))
+    text = "\n\n".join(p for p in parts if p)
+    print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": text}}]} if text else {}))
+
+
+def antigravity_reply(transcript: Path) -> tuple[str, bool]:
+    """(what the agent said since the person's last message, whether that is its final answer)."""
+    full = transcript.with_name("transcript_full.jsonl")  # the other one shortens long replies
+    said: list[str] = []
+    finished = False
+    for line in (full if full.is_file() else transcript).read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            step = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(step, dict):
+            continue
+        if step.get("type") == "USER_INPUT":
+            said, finished = [], False
+        elif step.get("type") == "PLANNER_RESPONSE" and step.get("status") == "DONE":
+            said.append(str(step.get("content") or ""))
+            finished = not step.get("tool_calls")
+    return "\n".join(said), finished
+
+
+def on_antigravity_stop(event: dict) -> None:
+    """Its event has no reply, only the file with the conversation. That file is read here and never sent."""
+    try:
+        ours = as_ours(event)
+        if ours and event.get("transcriptPath"):
+            for _ in range(10):  # the last lines may still be on their way to the file
+                reply, finished = antigravity_reply(Path(event["transcriptPath"]))
+                if finished or event.get("terminationReason") != "NO_TOOL_CALL":
+                    break
+                time.sleep(0.2)
+            on_reply({**ours, "last_assistant_message": reply})
+    finally:
+        print(json.dumps({"decision": "stop"}))  # anything but "continue" lets it stop
+
+
+def runs_in_cursor_too(event: dict) -> bool:
+    """Cursor also runs Claude Code's hooks. Where it has our own, those would say everything twice."""
+    project = find_project(event.get("cwd")) if event.get("cursor_version") else None
+    return project is not None and "cursor" in project[1].get("clients", [])
+
+
 def on_start(event: dict) -> None:
     project = find_project(event.get("cwd"))
     if project is None:
@@ -454,9 +537,9 @@ def hook_command(action: str) -> str:
 
 
 def is_ours(group: dict) -> bool:
-    return isinstance(group, dict) and any(
-        "decisioncontext_capture.py" in str(h.get("command", "")) for h in group.get("hooks", []) if isinstance(h, dict)
-    )
+    if not isinstance(group, dict):
+        return False
+    return any("decisioncontext_capture.py" in str(h.get("command", "")) for h in (group, *group.get("hooks", [])) if isinstance(h, dict))
 
 
 # Where each client keeps its hooks: file, our action for each event, and how it counts timeouts.
@@ -478,6 +561,21 @@ CLIENTS = {
         "path": lambda folder: Path.home() / ".gemini" / "settings.json",
         "events": {"BeforeAgent": ("gemini-prompt", 15_000), "AfterAgent": ("stop", 30_000)},
     },
+    "cursor": {
+        "name": "Cursor",
+        "path": lambda folder: Path.home() / ".cursor" / "hooks.json",
+        "events": {
+            "sessionStart": ("cursor-start", 15), "beforeSubmitPrompt": ("cursor-prompt", 5), "afterAgentResponse": ("cursor-stop", 30),
+        },
+        "flat": True,  # each event has a list of commands, not of groups
+    },
+    "antigravity": {
+        "name": "Antigravity",
+        "path": lambda folder: Path.home() / ".gemini" / "config" / "hooks.json",
+        "events": {"PreInvocation": ("antigravity-prompt", 15), "Stop": ("antigravity-stop", 30)},
+        "flat": True,
+        "under": "decisioncontext",  # the file has a name for each set of hooks, instead of "hooks"
+    },
 }
 
 
@@ -485,16 +583,18 @@ def edit_hooks(folder: Path, install: bool, client: str = "claude") -> Path:
     """Add or remove only our own hooks in the client's settings."""
     path = CLIENTS[client]["path"](folder)
     try:
-        settings = json.loads(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        settings = json.loads(text) if text.strip() else {}
     except FileNotFoundError:
         if not install:
             return path
         settings = {}
     except ValueError as exc:
         raise SystemExit(f"{path} is not valid JSON ({exc}). Nothing was changed.") from exc
-    if not isinstance(settings, dict) or not isinstance(settings.get("hooks", {}), dict):
+    under = CLIENTS[client].get("under", "hooks")
+    if not isinstance(settings, dict) or not isinstance(settings.get(under, {}), dict):
         raise SystemExit(f"{path} is not in the expected format. Nothing was changed.")
-    hooks = settings.setdefault("hooks", {})
+    hooks = settings.setdefault(under, {})
     for name, groups in list(hooks.items()):
         if not isinstance(groups, list):
             continue
@@ -504,12 +604,14 @@ def edit_hooks(folder: Path, install: bool, client: str = "claude") -> Path:
     if install:
         for event, (action, timeout) in CLIENTS[client]["events"].items():
             hook = {"type": "command", "command": hook_command(action), "timeout": timeout}
-            hooks.setdefault(event, []).append({"hooks": [hook]})
+            hooks.setdefault(event, []).append(hook if CLIENTS[client].get("flat") else {"hooks": [hook]})
+        if client == "cursor":
+            settings.setdefault("version", 1)
         if client == "gemini" and isinstance(settings.setdefault("tools", {}), dict):
             # Older versions have hooks turned off until this is set.
             settings["tools"].setdefault("enableHooks", True)
-    if not hooks:
-        del settings["hooks"]
+    if not hooks and client != "cursor":  # Cursor expects the key, also when it is empty
+        del settings[under]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.tmp")
     tmp.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
@@ -621,6 +723,8 @@ def main() -> int:
     commands.add_parser("prompt", help="used by the UserPromptSubmit hook")
     commands.add_parser("stop", help="used by the Stop hook")
     commands.add_parser("gemini-prompt", help="used by the Gemini CLI BeforeAgent hook")
+    for name in ("cursor-start", "cursor-prompt", "cursor-stop", "antigravity-prompt", "antigravity-stop"):
+        commands.add_parser(name, help=f"used by the hooks of {name.split('-')[0].capitalize()}")
     args = parser.parse_args()
     if args.action == "setup":
         return setup(args)
@@ -631,8 +735,15 @@ def main() -> int:
     # Hooks: whatever goes wrong here must never get in the way of the coding session.
     try:
         event = json.loads(sys.stdin.read() or "{}")
-        actions = {"start": on_start, "prompt": on_prompt, "stop": on_reply, "gemini-prompt": on_gemini_prompt}
-        actions[args.action](event)
+        claude = {"start": on_start, "prompt": on_prompt, "stop": on_reply}
+        if args.action.startswith("cursor-"):
+            on_cursor(claude[args.action.removeprefix("cursor-")], event)
+        elif args.action in claude:
+            if not runs_in_cursor_too(event):
+                claude[args.action](event)
+        else:
+            {"gemini-prompt": on_gemini_prompt, "antigravity-prompt": on_antigravity_prompt,
+             "antigravity-stop": on_antigravity_stop}[args.action](event)
     except Exception as exc:  # noqa: BLE001
         log(f"{args.action} failed: {type(exc).__name__}: {exc}")
     return 0

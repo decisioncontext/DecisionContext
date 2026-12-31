@@ -604,3 +604,101 @@ def test_a_missing_reason_is_left_out(capture, reason: str):
 def test_a_real_reason_that_starts_the_same_way_stays(capture):
     for reason in ("None of us can run a second database", "Unknown vendors are a risk", "Not needed before launch"):
         assert capture.find_decisions(f"Decision: Use Redis. Reason: {reason}")[0]["reason"] == reason
+
+
+def connected(server: str, tmp_path: Path, monkeypatch, *clients: str, spec: str = "# Shop\n- Ship in the EU only\n"):
+    """A person with this project, whose laptop has our hooks for these clients next to hooks of their own."""
+    person = tmp_path / "person"
+    own = {
+        ".cursor/hooks.json": {"version": 1, "hooks": {"stop": [{"command": "./mine.sh"}]}},
+        ".gemini/config/hooks.json": {"mine": {"Stop": [{"type": "command", "command": "mine"}]}},
+    }
+    for name, content in own.items():
+        (person / name).parent.mkdir(parents=True)
+        (person / name).write_text(json.dumps(content))
+    monkeypatch.setenv("HOME", str(person))
+    ana = found(server, "Paper Boats", "Ana Silva")
+    project = api(server, "POST", "/api/nodes", ana, {"title": "Shop", "living_spec": spec})["id"]
+    key = key_for(server, ana, 3)["api_key"]
+    laptop = Laptop(tmp_path, "ana")
+    for client in (*clients, *clients):  # a second time changes nothing more
+        done = laptop.run("setup", "--url", server, "--project", project, "--client", client, key=key)
+        assert done.returncode == 0, done.stderr
+    return ana, project, laptop, {name: person / name for name in own}, own
+
+
+def answer(laptop: Laptop, action: str, event: dict) -> dict:
+    done = laptop.run(action, event=event)
+    assert (done.returncode, done.stderr) == (0, "")
+    return json.loads(done.stdout)
+
+
+def test_cursor_takes_part(server: str, tmp_path: Path, monkeypatch):
+    rules = "".join(f"- Rule {i}: parcels of kind {i} always leave from warehouse {i} before noon\n" for i in range(200))
+    ana, project, laptop, files, own = connected(server, tmp_path, monkeypatch, "cursor", "claude", spec=f"# Shop\n{rules}")
+    hooks = files[".cursor/hooks.json"]
+    now = json.loads(hooks.read_text())
+    assert now["version"] == 1 and {name: len(h) for name, h in now["hooks"].items()} == {
+        "stop": 1, "sessionStart": 1, "beforeSubmitPrompt": 1, "afterAgentResponse": 1}
+    assert "decisioncontext_capture.py" in now["hooks"]["sessionStart"][0]["command"]
+
+    # It names the open folders; the connected one need not be the first.
+    event = {"conversation_id": "c1", "cursor_version": "3", "workspace_roots": [str(tmp_path), str(laptop.repo)]}
+    context = answer(laptop, "cursor-start", event)["additional_context"]
+    assert "Decision: <what was decided" in context and "Rule 199" in context
+    assert len(context) < 10_000  # Cursor drops the whole text above that
+    assert answer(laptop, "cursor-prompt", {**event, "prompt": "hello"}) == {}
+    api(server, "PATCH", f"/api/nodes/{project}", ana, {"living_spec": f"# Shop\n{rules}- Gifts are wrapped in blue\n"})
+    assert "Gifts are wrapped in blue" in answer(laptop, "cursor-prompt", {**event, "prompt": "hello"})["additional_context"]
+
+    assert answer(laptop, "cursor-stop", {**event, "text": "Done.\nDecision: Use Stripe. Reason: It handles tax"}) == {}
+    assert "Use Stripe" in json.dumps(waiting(server, ana))
+    # Cursor runs the hooks of Claude Code as well: those stay silent there, and still work in Claude Code.
+    claude = {"session_id": "c2", "cwd": str(laptop.repo)}
+    assert laptop.run("start", event={**claude, "cursor_version": "3"}).stdout == ""
+    assert "Rule 199" in laptop.run("start", event=claude).stdout
+    assert answer(laptop, "cursor-start", {**event, "workspace_roots": [str(tmp_path)]}) == {}
+
+    assert laptop.run("remove").returncode == 0
+    assert json.loads(hooks.read_text()) == own[".cursor/hooks.json"]
+
+
+def test_antigravity_takes_part(server: str, tmp_path: Path, monkeypatch):
+    ana, project, laptop, files, own = connected(server, tmp_path, monkeypatch, "antigravity")
+    hooks = files[".gemini/config/hooks.json"]
+    now = json.loads(hooks.read_text())
+    assert now["mine"] == own[".gemini/config/hooks.json"]["mine"]
+    assert {name: len(h) for name, h in now["decisioncontext"].items()} == {"PreInvocation": 1, "Stop": 1}
+
+    transcript = tmp_path / "logs" / "transcript.jsonl"
+    transcript.parent.mkdir()
+    event = {"conversationId": "a1", "workspacePaths": [str(laptop.repo)], "transcriptPath": str(transcript), "lastUserInput": "hello"}
+
+    def told(**more) -> str:
+        said = answer(laptop, "antigravity-prompt", {**event, **more})
+        assert set(said) <= {"injectSteps"}  # it refuses an answer with anything else in it
+        return "".join(step["systemMessage"]["systemMessage"] for step in said.get("injectSteps", []))
+
+    assert "Ship in the EU only" in told(invocationNum=0)
+    assert told(invocationNum=1) == "" and told(invocationNum=0) == ""  # it keeps what it was told
+    api(server, "PATCH", f"/api/nodes/{project}", ana, {"living_spec": "# Shop\n- Ship in the EU only\n- Gifts are wrapped in blue\n"})
+    assert told(invocationNum=2) == "" and "Gifts are wrapped in blue" in told(invocationNum=0)
+    assert told(workspacePaths=[str(tmp_path)]) == "" and told(workspacePaths=[]) == ""
+
+    def step(kind: str, content: str, **more) -> str:
+        return json.dumps({"type": kind, "status": "DONE", "content": content, **more}) + "\n"
+
+    old = step("USER_INPUT", "before") + step("PLANNER_RESPONSE", "Decision: Use PayPal. Reason: Old")
+    asked = step("USER_INPUT", "Decision: Never from the person's own words") + step("PLANNER_RESPONSE", "", tool_calls=[{}])
+    transcript.write_text(old + asked + step("PLANNER_RESPONSE", "Done. <truncated>"))
+    transcript.with_name("transcript_full.jsonl").write_text(
+        old + asked + step("PLANNER_RESPONSE", "Done.\n\nDecision: Use Stripe. Reason: It handles tax") + "not JSON\n")
+    end = {**event, "terminationReason": "NO_TOOL_CALL"}
+    assert answer(laptop, "antigravity-stop", end) == {"decision": "stop"}
+    feed = json.dumps(waiting(server, ana))
+    assert "Use Stripe" in feed and "PayPal" not in feed and "Never from" not in feed
+    # Whatever goes wrong, it must be allowed to stop.
+    assert answer(laptop, "antigravity-stop", {**end, "transcriptPath": str(tmp_path / "gone")}) == {"decision": "stop"}
+
+    assert laptop.run("remove").returncode == 0
+    assert json.loads(hooks.read_text()) == own[".gemini/config/hooks.json"]

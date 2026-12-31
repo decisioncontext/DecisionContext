@@ -9,11 +9,13 @@ Tested on 31 December 2026 on Linux (WSL2), each agent in a new home folder, aga
 | Claude Code | 2.1.346 | **Ran end to end** | Yes | Yes | Yes |
 | Codex CLI | 0.180.0 | **Ran end to end** | Yes | Yes | Yes, after you allow the hooks with `/hooks` |
 | Gemini CLI | 0.74.1 | **Ran end to end** | Yes | Yes | Yes |
+| Antigravity CLI | 1.5.30 | **Ran end to end** | Yes | Yes | Yes |
 | GitHub Copilot CLI | 1.0.129 | **Ran end to end** | Yes | No hooks from us | No hooks from us |
 | OpenCode | 1.19.6 | **Ran end to end** | Yes | No hooks from us | No hooks from us |
 | Cline CLI | 3.0.77 | **Ran end to end** | Yes | No hooks from us | No hooks from us |
-| Cursor CLI | 2026.12.29 | **Connected, not run**: it started our server and listed the tools. A session needs a Cursor account | Listed | No hooks from us | No hooks from us |
-| Antigravity CLI | 1.5.30 | **Settings only**: it reads the entry we write. A session needs a Google account | Not tested | No hooks from us | No hooks from us |
+| Cursor CLI | 2026.12.29 | **Connected, not run**: it started our server and listed the tools. A session needs a Cursor account | Listed | Not run | Not run |
+
+**Cursor hooks** were checked against [its documentation](https://cursor.com/docs/agent/hooks) and tested with events in that format, but Cursor itself has not started them yet. Its documentation does not say that text can be added to each message, so in the editor, decisions approved during a session may only arrive with the next one.
 
 **Not tested:** the desktop and editor versions of these agents (Cursor, Antigravity, Cline and Copilot in VS Code), macOS, agents installed on Windows, and OpenCode 2, which is in beta.
 
@@ -33,6 +35,8 @@ The app also shows settings that connect over HTTP, without our bridge. These we
 
 ## What we found
 
+- **Cursor** also runs the hooks of Claude Code. In a repository connected for both, those stay silent in Cursor, so nothing is said twice.
+- **Cursor** drops the whole text of a hook when it is over 10,000 characters. Ours stays below that.
 - **OpenCode 1** could not be connected: it refuses `--global`, which OpenCode 2 needs. Fixed.
 - **Gemini CLI 0.21.3**, a year old, has the hook that saves decisions but does not call it with its default settings. Update Gemini CLI if decisions from your replies don't arrive.
 - **Cline** runs without a person only in a folder you trust: start `cline` there once, or set `CLINE_TRUST_WORKSPACE=1`.
