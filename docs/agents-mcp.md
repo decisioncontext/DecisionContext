@@ -2,6 +2,8 @@
 
 Your local coding agent (Claude Code, Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Cline or any MCP client) can read the work graph and propose changes through the [Model Context Protocol](https://modelcontextprotocol.io). It sees only what its key allows, and anything that changes a spec goes to a person for approval.
 
+Which agents and versions are tested: [agent test results](agent-test-results.md).
+
 ## 1. Create an agent key
 
 In the web app, click **Connect AI agent** in the top bar (or open **Settings → Device Agents**), choose the client and scopes, and copy the `ctx_agt_...` token together with the ready-made config for your client. The token is shown **only once**.
