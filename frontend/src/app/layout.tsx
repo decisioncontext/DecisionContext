@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import "./fonts/fonts.css";
 import "./globals.css";
 
+const description =
+  "A shared decision log and living spec for your team and its AI coding agents. Self-hosted, and connected over MCP.";
+
 export const metadata: Metadata = {
   title: "DecisionContext",
-  description:
-    "A self-hosted living spec and decision graph for your team and its AI coding agents.",
+  applicationName: "DecisionContext",
+  description,
+  openGraph: { type: "website", siteName: "DecisionContext", title: "DecisionContext", description },
 };
 
 export default function RootLayout({

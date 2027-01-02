@@ -2,6 +2,8 @@
 
 Your local coding agent (Claude Code, Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Cline or any MCP client) can read the work graph and propose changes through the [Model Context Protocol](https://modelcontextprotocol.io). It sees only what its key allows, and anything that changes a spec goes to a person for approval.
 
+Which agents and versions are tested: [agent test results](agent-test-results.md).
+
 ## 1. Create an agent key
 
 In the web app, click **Connect AI agent** in the top bar (or open **Settings → Device Agents**), choose the client and scopes, and copy the `ctx_agt_...` token together with the ready-made config for your client. The token is shown **only once**.
@@ -39,7 +41,7 @@ If DecisionContext runs on another computer, clone the code on yours too and add
 1. finds Claude Code, Codex, Antigravity, Gemini CLI, Cursor, GitHub Copilot, OpenCode and Cline on your computer,
 2. adds DecisionContext to each one's own settings and leaves everything else in them as it is,
 3. tests the connection,
-4. connects the repository you work in to its project, and sets up [automatic decisions](#5-keep-decisions-from-coding-sessions) for Claude Code, Codex and Gemini CLI.
+4. connects the repository you work in to its project, and sets up [automatic decisions](#5-keep-decisions-from-coding-sessions) for Claude Code, Codex, Gemini CLI, Cursor and Antigravity.
 
 Restart open sessions afterwards. To connect another repository, run it again, from there or with `--folder ~/code/shop`. It remembers the address and the key.
 
@@ -147,13 +149,13 @@ This is the loop DecisionContext is built for: the agent reads live context befo
 
 ## 5. Keep decisions from coding sessions
 
-With Claude Code, Gemini CLI and Codex, decisions can reach the project without anyone writing them up. The command in [section 2](#2-connect-your-agents) sets this up. To set up only this, without the MCP tools, run this in your repository:
+With Claude Code, Codex, Gemini CLI, Cursor and Antigravity, decisions can reach the project without anyone writing them up. The command in [section 2](#2-connect-your-agents) sets this up. To set up only this, without the MCP tools, run this in your repository:
 
 ```bash
 python3 /path/to/decisioncontext/mcp/decisioncontext_capture.py setup --url http://localhost:8001
 ```
 
-Add `--client gemini` or `--client codex` for those. In Codex, type `/hooks` once and allow the new hooks. If you set this up before, run it again to get the latest hooks.
+Add `--client codex`, `gemini`, `cursor` or `antigravity` for those. In Codex, type `/hooks` once and allow the new hooks. If you set this up before, run it again to get the latest hooks.
 
 It asks for an agent key with the `read` and `propose` scopes, then for the project. From the next session on:
 
@@ -168,7 +170,8 @@ When a request goes against a decision, the agent is asked to build it in a way 
 When a decision changes, say so in your own words. The agent writes it as "8 times instead of 5", and once someone approves it, it takes the place of the old line in the document.
 
 - **What is sent:** only those lines. The conversation, your code and your files stay on your computer. Text that looks like a password or key is replaced with `[removed]`; this is a safety net, not a guarantee.
-- **Where the key is:** `~/.config/decisioncontext/capture.json`, readable only by you. The hooks don't contain it. For Claude Code they go into the repository's `.claude/settings.local.json`, which is personal, so keep it out of Git. For Gemini CLI and Codex they go into your own `~/.gemini/settings.json` or `~/.codex/hooks.json` and do nothing in folders you haven't connected.
+- **Where the key is:** `~/.config/decisioncontext/capture.json`, readable only by you. The hooks don't contain it. For Claude Code they go into the repository's `.claude/settings.local.json`, which is personal, so keep it out of Git. For the others they go into your own settings (`~/.codex/hooks.json`, `~/.gemini/settings.json`, `~/.cursor/hooks.json` or `~/.gemini/config/hooks.json` for Antigravity) and do nothing in folders you haven't connected.
+- **Antigravity** does not hand its reply to hooks, only the name of the file with the conversation. The hook reads the latest reply from that file, on your computer.
 - **Offline:** decisions wait on your computer for up to 14 days and are sent after a later reply. `status` shows what is waiting, and `remove` stops the capture.
 - **Limits:** the agent decides what counts as a decision, so it can miss one.
 - **Other clients:** over MCP, DecisionContext asks every agent to read the project first and to call `record_decisions`. Agents that start the bridge inside a connected repository are told which project it is. For the others, name it in the file your agent reads (`AGENTS.md`, `GEMINI.md`): "This repository belongs to the DecisionContext project `<project ID>`."

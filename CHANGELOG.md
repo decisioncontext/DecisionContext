@@ -10,9 +10,13 @@
 - `mcp/decisioncontext_connect.py` connects every coding agent on your computer with one command and tests the connection. The key stays in one private file, not in the agents' settings. See [Connecting AI agents](docs/agents-mcp.md#2-connect-your-agents).
 - Settings for Antigravity, which replaced Gemini CLI for individual users, and for GitHub Copilot, OpenCode and Cline.
 - The stdio bridge tells an agent which project the repository belongs to.
+- Cursor and Antigravity start each session with the project and save decisions by themselves, like Claude Code, Codex and Gemini CLI. Run the connect command again to get this.
+- Tests that run the real coding agents with a scripted model, and [their results](docs/agent-test-results.md).
+- `server.json` describes DecisionContext for the MCP Registry.
 
 ### Fixed
 
+- `mcp/decisioncontext_connect.py` connects OpenCode 1, which refused the command meant for OpenCode 2.
 - `scripts/dev.sh` works with the bash that comes with macOS.
 - `scripts/dev.sh` installs changed dependencies after an update.
 

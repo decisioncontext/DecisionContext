@@ -63,7 +63,7 @@ Read [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) first. In short:
 
 ## Releasing
 
-1. Rename "Unreleased" in `CHANGELOG.md` to the new version and set the same version in `backend/app/main.py`, `frontend/package.json` and `desktop/package.json` (a test compares them).
+1. Rename "Unreleased" in `CHANGELOG.md` to the new version and set the same version in `backend/app/main.py`, `frontend/package.json`, `desktop/package.json` and `server.json` (a test compares them).
 2. Once that is on `main` with every check passing, push the tag: `git tag v0.4.0 && git push origin v0.4.0`.
 3. `.github/workflows/release.yml` builds the desktop apps and prepares a **draft** release with the changelog and checksums. Read it, then publish it on GitHub.
 

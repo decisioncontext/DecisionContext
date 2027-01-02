@@ -65,6 +65,7 @@ TOOLS: dict[str, dict] = {
         "name": "Antigravity",
         "found": lambda: program("agy", home(".gemini", "bin", "agy")) or home(".gemini", "antigravity-cli").is_dir(),
         "file": lambda: home(".gemini", "config", "mcp_config.json"),
+        "capture": "antigravity",
     },
     "gemini": {
         "name": "Gemini CLI",
@@ -76,6 +77,8 @@ TOOLS: dict[str, dict] = {
         "name": "Cursor",
         "found": lambda: home(".cursor").is_dir(),
         "file": lambda: home(".cursor", "mcp.json"),
+        "entry": {"type": "stdio"},
+        "capture": "cursor",
     },
     "copilot": {
         "name": "GitHub Copilot",
@@ -86,7 +89,9 @@ TOOLS: dict[str, dict] = {
     "opencode": {
         "name": "OpenCode",
         "found": lambda: program("opencode", home(".opencode", "bin", "opencode")),
+        # Version 2 needs --global to reach every project. Version 1 always does that, and refuses the option.
         "add": lambda exe: [exe, "mcp", "add", "--global", NAME, "--", *COMMAND],
+        "or_add": lambda exe: [exe, "mcp", "add", NAME, "--", *COMMAND],
         "by_hand_to_remove": "delete decisioncontext from ~/.config/opencode/opencode.jsonc",
     },
     "cline": {
@@ -148,6 +153,8 @@ def connect(tool: dict) -> None:
     if "remove" in tool:
         run(tool["remove"](exe))  # an old entry would make "add" fail; that there is none is fine
     done = run(tool["add"](exe))
+    if done.returncode and "or_add" in tool:
+        done = run(tool["or_add"](exe))
     if done.returncode:
         raise NotChanged((done.stderr or done.stdout).strip().splitlines()[-1][:200] if (done.stderr or done.stdout).strip() else "its own command failed")
 

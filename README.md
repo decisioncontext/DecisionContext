@@ -2,6 +2,8 @@
 
 **Your team and your AI agents never lose a decision again.**
 
+A shared decision log and living spec for teams that build with AI coding agents. Self-hosted, and connected over MCP.
+
 You decide something in a chat, on a call or while coding with AI. A week later nobody remembers why, and the next AI session suggests the idea you already turned down.
 
 DecisionContext keeps every decision with its reason, and gives it to your AI agent before it writes code.
@@ -12,7 +14,7 @@ DecisionContext keeps every decision with its reason, and gives it to your AI ag
 2. **You approve it.** AI never changes the project document by itself.
 3. **Every next session knows it**, yours and your teammates'.
 
-Free, open source (MIT) and on your own computer or server. Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, GitHub Copilot, OpenCode and Cline.
+Free, open source (MIT) and on your own computer or server. Works with Claude Code, Codex, Gemini CLI, Antigravity, GitHub Copilot, OpenCode and Cline, and connects to Cursor ([what is tested](docs/agent-test-results.md)).
 
 ---
 
@@ -58,15 +60,18 @@ It finds the agents on your computer and creates a project named after your repo
 2. Open **http://localhost:3001** and choose **Open the sample workspace**. Your decision is under **Needs you**, next to some examples. Approve it.
 3. Start another session and ask: *"What did we decide about payments?"*
 
-## Your agent
+## Works with your coding agent
 
 | Agent | Knows your decisions | Saves new ones | Tested with the real program |
 | :--- | :--- | :--- | :--- |
 | **Claude Code** | from the start of each session | by itself | Yes |
-| **Codex** | from the start of each session | by itself, once you allow it with `/hooks` | Yes, except the connect command |
-| **Gemini CLI** | from the start of each session | by itself | Setup and connection |
-| **Antigravity** | when it looks them up | when it records them | Setup only |
-| **Cursor, GitHub Copilot, OpenCode, Cline** | when they look them up | when they record them | Not yet |
+| **Codex** | from the start of each session | by itself, once you allow it with `/hooks` | Yes |
+| **Gemini CLI** | from the start of each session | by itself | Yes |
+| **Antigravity** | from the start of each session | by itself | Yes |
+| **GitHub Copilot CLI, OpenCode, Cline CLI** | when they look them up | when they record them | Yes |
+| **Cursor** | from the start of each session | by itself | Connection and tools, not yet the saving |
+
+These tests check the connection with a scripted model. [Versions and details](docs/agent-test-results.md).
 
 Something else? [Connect any MCP client](docs/agents-mcp.md#any-other-client).
 
@@ -83,6 +88,9 @@ Only each decision and its reason go to DecisionContext, which runs on your comp
 
 **Can an agent approve its own suggestions?**
 No. A person approves them, and each agent sees only the projects you allow. [Security](SECURITY.md)
+
+**How is it different from `CLAUDE.md`, decision records (ADRs) or agent memory?**
+A `CLAUDE.md` or an ADR works well as long as someone writes it and keeps it up to date. Agent memory fills itself, often without anyone checking it. Here your agent suggests each decision with its reason, a person approves it, and everyone's agents read the same current list.
 
 **Does it help?**
 In [our benchmark](benchmark/README.md), Claude Code broke 9 of 18 decisions it wasn't told about, and none with DecisionContext. A `CLAUDE.md` that someone keeps up to date did as well. With DecisionContext nobody has to write it: you only approve.

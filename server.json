@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.decisioncontext/decisioncontext",
+  "title": "DecisionContext",
+  "description": "Your team's decisions and living spec for AI coding agents. Self-hosted; people approve changes.",
+  "version": "0.4.0",
+  "websiteUrl": "https://github.com/decisioncontext/DecisionContext",
+  "repository": {
+    "url": "https://github.com/decisioncontext/DecisionContext",
+    "source": "github"
+  }
+}

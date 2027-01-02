@@ -1,6 +1,29 @@
 {
   "name": "decisioncontext-frontend",
   "version": "0.4.0",
+  "description": "Web app of DecisionContext, the shared decision log and living spec for teams and their AI coding agents",
+  "homepage": "https://github.com/decisioncontext/DecisionContext",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/decisioncontext/DecisionContext.git",
+    "directory": "frontend"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "coding-agents",
+    "claude-code",
+    "codex",
+    "cursor",
+    "decision-log",
+    "architecture-decision-records",
+    "living-spec",
+    "context-engineering",
+    "agent-memory",
+    "self-hosted"
+  ],
   "private": true,
   "scripts": {
     "dev": "next dev",

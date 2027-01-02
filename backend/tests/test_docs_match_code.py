@@ -24,7 +24,7 @@ def test_documented_settings_reach_the_production_backend():
     assert named and not {name for name in named if f"      {name}: " not in compose}
 
 
-@pytest.mark.parametrize("name", ["README.md", "agents-mcp.md", "api.md", "getting-started.md", "deployment.md"])
+@pytest.mark.parametrize("name", ["README.md", "agents-mcp.md", "agent-test-results.md", "api.md", "getting-started.md", "deployment.md"])
 def test_local_links_in_guides_work(name: str):
     folder = ROOT if name == "README.md" else ROOT / "docs"
     links = re.findall(r"\]\((?!https?:|mailto:|#)([^)#\s]+)", (folder / name).read_text())
@@ -44,3 +44,6 @@ def test_every_part_has_the_version_of_the_changelog():
     assert f'version="{released}"' in (ROOT / "backend/app/main.py").read_text()
     for part in ("frontend", "desktop"):
         assert json.loads((ROOT / part / "package.json").read_text())["version"] == released, part
+    listing = json.loads((ROOT / "server.json").read_text())
+    assert listing["version"] == released
+    assert len(listing["description"]) <= 100  # the limit of the MCP Registry

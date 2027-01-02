@@ -7,6 +7,26 @@
   "homepage": "https://github.com/decisioncontext/DecisionContext",
   "author": "DecisionContext <support@decisioncontext.local>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/decisioncontext/DecisionContext.git",
+    "directory": "desktop"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "coding-agents",
+    "claude-code",
+    "codex",
+    "cursor",
+    "decision-log",
+    "architecture-decision-records",
+    "living-spec",
+    "context-engineering",
+    "agent-memory",
+    "self-hosted"
+  ],
   "private": true,
   "scripts": {
     "icons": "python3 scripts/generate-icons.py",

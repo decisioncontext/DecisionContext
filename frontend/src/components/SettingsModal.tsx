@@ -353,7 +353,7 @@ export function SettingsModal({
       codex: `[mcp_servers.decisioncontext]\nurl = "${mcpEndpoint}"\nbearer_token_env_var = "DECISIONCONTEXT_AGENT_TOKEN"\n# export DECISIONCONTEXT_AGENT_TOKEN="${prov.api_key}"`,
       cursor: jsonSnippet,
       gemini: servers({ httpUrl: mcpEndpoint, headers }),
-      capture: `# Run in your repository. It asks for the key and the project.\n# For Gemini CLI or Codex, add: --client gemini  or  --client codex\npython3 /path/to/decisioncontext/mcp/decisioncontext_capture.py setup --url ${origin}/api/mcp/rpc`,
+      capture: `# Run in your repository. It asks for the key and the project.\n# For another agent, add: --client codex, gemini, cursor or antigravity\npython3 /path/to/decisioncontext/mcp/decisioncontext_capture.py setup --url ${origin}/api/mcp/rpc`,
       stdio: `DECISIONCONTEXT_URL=${mcpEndpoint} DECISIONCONTEXT_AGENT_TOKEN=${prov.api_key} python3 mcp/decisioncontext_mcp.py`,
     };
   };

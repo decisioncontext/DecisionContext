@@ -9,6 +9,7 @@ Start here:
 | Run it on your machine in five minutes | [Getting started](getting-started.md) |
 | Understand Work Nodes, proposals and access control | [Core concepts](concepts.md) |
 | Connect Claude Code, Codex, Antigravity, Cursor and others | [Connecting AI agents (MCP)](agents-mcp.md) |
+| See which agents are tested, and how | [Agent test results](agent-test-results.md) |
 | Call the REST API or subscribe to realtime events | [REST & realtime API](api.md) |
 | Deploy it for a team | [Deploying to production](deployment.md) |
 | Change the code or add an agent | [Extending DecisionContext](extending.md) |
